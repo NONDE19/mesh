@@ -1,0 +1,16 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+~$*.pptx
+.env*
+!.env.example
+/data/
+/backups/
+/build-final.txt
+/lint-after-scope.txt
+/lint-final.txt
+/test-final.txt
+/tsconfig-before-backup-exclusion-20261130-091154.json

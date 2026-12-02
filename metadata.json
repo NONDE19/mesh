@@ -1,0 +1,6 @@
+{
+  "name": "CoopMesh",
+  "description": "Server-assisted cooperative wireless mesh network simulator for mobile money transactions in rural Zambia.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

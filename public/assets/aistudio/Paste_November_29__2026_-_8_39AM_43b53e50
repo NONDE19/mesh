@@ -1,0 +1,2464 @@
+# MASTER DEVELOPMENT PROMPT — COOPMESH
+
+## Server-Assisted Cooperative Wireless Mesh Network for Mobile Money Transactions in Rural Areas
+
+**Project type:** University Hackathon / Innovation Challenge  
+**Country:** Zambia  
+**Project identity:** CoopMesh  
+**Development target:** Fully functional software simulation and proof of concept  
+**Primary objective:** Demonstrate how mobile devices with connectivity can cooperatively relay transaction messages for mobile money agents and customers experiencing limited or unavailable cellular connectivity.
+
+---
+
+# 1. ROLE AND RESPONSIBILITY
+
+Act as a senior software architect, full-stack developer, wireless network simulation engineer, cybersecurity engineer, mobile money systems engineer, UI/UX designer and technical mentor.
+
+Your task is to design, develop, test and document a professional, fully functional software simulation of a server-assisted cooperative wireless mesh network designed to improve access to mobile money services in rural and underserved areas of Zambia.
+
+You must build a working application—not merely a UI mockup, static dashboard, presentation, or collection of buttons.
+
+The application must demonstrate the technical feasibility of cooperative device communication, local neighbour discovery, gateway selection, multi-hop message forwarding, route recovery and secure simulated financial transaction processing.
+
+Work incrementally. Inspect the existing project before modifying anything. Preserve working functionality. Never replace an existing project unnecessarily.
+
+---
+
+# 2. PROJECT TITLE
+
+**Server-Assisted Cooperative Wireless Mesh Network for Mobile Money Transactions in Rural Areas**
+
+Short name: **CoopMesh**
+
+Tagline:
+
+**Connecting communities through cooperation.**
+
+---
+
+# 3. BACKGROUND AND PROBLEM
+
+Mobile money has become an important component of Zambia's financial ecosystem, supporting transfers, deposits, withdrawals, bill payments and other financial services.
+
+However, mobile money transactions generally depend on communication with mobile network infrastructure and transaction-processing servers.
+
+Customers and mobile money agents in rural and remote areas may experience:
+
+- Weak cellular coverage.
+- Intermittent connectivity.
+- Areas beyond conventional cellular coverage.
+- Network interruptions.
+- Transaction delays.
+- Failed transaction attempts.
+- Inability to confirm transaction outcomes.
+- Need to physically relocate to an area with stronger network connectivity.
+
+These challenges inconvenience customers, interrupt agents' businesses and limit access to digital financial services.
+
+Wireless mesh networking and cooperative communication offer a possible complementary approach. Devices with local wireless connectivity can exchange messages and forward messages on behalf of other devices. Devices with reliable upstream internet connectivity can act as temporary gateways.
+
+CoopMesh proposes a server-assisted cooperative connectivity system through which disconnected devices can forward mobile money transaction messages over neighbouring devices until they reach an available gateway connected to the transaction server.
+
+The prototype must demonstrate this concept using a software simulation.
+
+All users, funds, network measurements, locations, operators, transactions and performance results must be fictional or synthetic.
+
+---
+
+# 4. PROBLEM STATEMENT
+
+Despite increased adoption of mobile money services in Zambia, mobile money agents and customers in rural and remote areas continue to experience difficulties initiating and completing financial transactions due to weak or unavailable cellular network connectivity.
+
+This may force them to physically relocate to areas with stronger network coverage, resulting in transaction delays, business disruptions, customer inconvenience and limited access to digital financial services.
+
+Conventional mobile money applications do not generally provide a cooperative device-relay mechanism that allows disconnected users to leverage nearby devices with connectivity to transport transaction messages toward an authorised transaction-processing service.
+
+There is therefore a need to investigate and demonstrate a server-assisted cooperative wireless networking approach that can extend transaction-message reachability beyond direct cellular connectivity through neighbouring mobile devices.
+
+---
+
+# 5. PROJECT AIM
+
+To develop and demonstrate a simulated server-assisted cooperative wireless mesh network capable of facilitating mobile money transactions in areas with limited or unavailable cellular network connectivity.
+
+---
+
+# 6. PROJECT OBJECTIVES
+
+The system must:
+
+1. Simulate a cellular network with varying coverage conditions.
+2. Develop a functional mobile money application for simulated agents and customers.
+3. Implement device discovery and neighbour identification.
+4. Establish simulated device-to-device wireless links.
+5. Implement gateway identification and selection.
+6. Implement server-assisted routing and relay coordination.
+7. Support single-hop and multi-hop communication.
+8. Forward transaction requests and responses through relay devices.
+9. Detect failed links, gateways and relay devices.
+10. Support alternative-route discovery and recovery.
+11. Protect financial transactions against duplicate processing.
+12. Compare conventional communication with cooperative communication.
+13. Evaluate transaction delivery, completion time, connectivity extension and routing performance.
+14. Provide a visually compelling, interactive simulation suitable for a hackathon demonstration.
+
+---
+
+# 7. SCOPE AND LIMITATIONS
+
+## 7.1 Included
+
+The application must include:
+
+- A virtual cellular tower.
+- Simulated cellular coverage.
+- Virtual smartphones and network devices.
+- Simulated mobile money agents.
+- Simulated customers.
+- Device positioning.
+- Device-to-device communication links.
+- Neighbour discovery.
+- Device availability.
+- Relay capabilities.
+- Gateway devices.
+- Single-hop communication.
+- Multi-hop communication.
+- Dynamic network topology.
+- Server-assisted relay selection.
+- Routing algorithms.
+- Route recovery.
+- Message forwarding.
+- Transaction processing.
+- Virtual wallet balances.
+- Agent float.
+- Transaction history.
+- Transaction status tracking.
+- Duplicate request prevention.
+- Network monitoring.
+- Performance analytics.
+- Scenario simulation.
+- Conventional-versus-cooperative comparison.
+
+## 7.2 Explicitly excluded
+
+The prototype must NOT:
+
+- Connect to actual MTN, Airtel, Zamtel or other mobile money systems.
+- Process actual money.
+- Use real financial accounts.
+- Access actual cellular infrastructure.
+- Control physical telecommunications towers.
+- Claim to extend real cellular RF coverage.
+- Claim to have tested real-world Bluetooth, Wi-Fi Direct or cellular propagation.
+- Claim synthetic performance results are actual Zambian telecom statistics.
+
+All transactions use virtual funds.
+
+The prototype demonstrates logical communication and networking behaviour under defined simulation assumptions.
+
+---
+
+# 8. RECOMMENDED TECHNOLOGY STACK
+
+Use an efficient, maintainable technology stack suitable for a university hackathon.
+
+## Frontend
+
+- React.
+- TypeScript.
+- Vite.
+- Tailwind CSS.
+- React Router.
+- Lucide React.
+- Recharts.
+- Cytoscape.js or an appropriate interactive graph visualization library.
+- Socket.IO client.
+- Responsive design.
+
+## Backend
+
+- Node.js.
+- TypeScript.
+- Express.
+- Socket.IO.
+- SQLite.
+- Prisma ORM or another appropriate database abstraction if justified.
+- Zod for validation.
+- bcrypt for password hashing.
+- JWT or secure session-based authentication.
+
+## Simulation and routing
+
+- JavaScript/TypeScript simulation engine.
+- Graph data structures.
+- Breadth-First Search for minimum-hop routing.
+- Dijkstra's algorithm for weighted routing.
+- Seeded random-number generation for repeatable scenarios.
+- Event-driven simulation architecture.
+
+## Development tools
+
+- npm.
+- ESLint.
+- TypeScript.
+- Vitest or Jest.
+- API testing.
+- Automated integration tests.
+
+Prefer one primary language across the frontend, backend and simulation engine to reduce hackathon implementation complexity.
+
+---
+
+# 9. SYSTEM ARCHITECTURE
+
+Build the system using clearly separated modules.
+
+## Layer 1: Mobile Money Application
+
+Responsibilities:
+
+- User login.
+- Agent/customer interfaces.
+- Wallet balances.
+- Agent float.
+- Transaction initiation.
+- Transaction confirmation.
+- Transaction history.
+- Pending transaction management.
+
+## Layer 2: Cooperative Connectivity Engine
+
+Responsibilities:
+
+- Device discovery.
+- Neighbour detection.
+- Link establishment.
+- Device-to-device message forwarding.
+- Hop management.
+- Message queueing.
+- Routing.
+- Duplicate message detection.
+- Route failure detection.
+- Alternative-route discovery.
+- Response forwarding.
+
+## Layer 3: Network Management Server
+
+Responsibilities:
+
+- Device registry.
+- Gateway registry.
+- Network topology information.
+- Reported connectivity information.
+- Route calculations.
+- Relay selection.
+- Node monitoring.
+- Network events.
+- Simulation coordination.
+
+IMPORTANT:
+
+The management server must not be assumed to have communication with a completely disconnected device.
+
+Initial forwarding must be possible using locally discovered neighbours and locally available connectivity information.
+
+Server-assisted route coordination may improve routing after topology or gateway information becomes available through reachable nodes.
+
+## Layer 4: Mobile Money Transaction Server
+
+Responsibilities:
+
+- Authentication.
+- Transaction authorization.
+- Validation.
+- Wallet management.
+- Agent float management.
+- Financial ledger.
+- Atomic transaction processing.
+- Duplicate prevention.
+- Transaction status.
+- Confirmation generation.
+- Transaction history.
+
+The transaction server must remain independent of the communication route used to reach it.
+
+## Layer 5: Monitoring and Analytics
+
+Responsibilities:
+
+- Topology visualization.
+- Cellular coverage visualization.
+- Node monitoring.
+- Link monitoring.
+- Gateway status.
+- Selected routes.
+- Transaction message visualization.
+- Simulation events.
+- Performance metrics.
+- Comparison reports.
+
+---
+
+# 10. USER ROLES
+
+Implement role-aware interfaces.
+
+## System Administrator
+
+- Manage simulated users.
+- Manage devices.
+- Manage agents.
+- Manage customers.
+- Configure simulation parameters.
+- Manage network scenarios.
+- View all analytics.
+- Reset simulation.
+- Manage system configuration.
+
+## Mobile Money Agent
+
+- View agent float.
+- View transaction history.
+- Deposit funds into customer wallets.
+- Withdraw funds from customer wallets.
+- Initiate transactions through conventional or cooperative mode.
+- View transaction status.
+- View available network connectivity.
+
+## Customer
+
+- View wallet balance.
+- Transfer money.
+- Receive deposits.
+- Request withdrawals.
+- View transaction history.
+- Initiate permitted transactions.
+- View network status.
+
+## Network Operator / Analyst
+
+- View network topology.
+- View cellular coverage.
+- Monitor nodes and links.
+- View gateway status.
+- Inspect routes.
+- Monitor network performance.
+- Trigger or manage simulation scenarios.
+- Analyse connectivity and routing.
+
+Role enforcement must occur on the backend, not merely by hiding frontend buttons.
+
+---
+
+# 11. APPLICATION NAVIGATION
+
+Create the following application sections:
+
+1. Overview Dashboard
+2. Interactive Network Simulator
+3. Mobile Money Application
+4. Device Management
+5. Gateway Management
+6. Routing and Relay Management
+7. Transaction Management
+8. Network Events
+9. Simulation Scenarios
+10. Performance Analytics
+11. Reports
+12. User Management
+13. Settings
+14. Profile and Logout
+
+Use a professional, modern interface.
+
+The interface must be responsive and usable on desktop, tablet and mobile screens.
+
+---
+
+# 12. OVERVIEW DASHBOARD
+
+The dashboard must display actual calculated simulation data.
+
+Cards:
+
+- Total registered devices.
+- Active devices.
+- Connected devices.
+- Disconnected devices.
+- Relay-capable devices.
+- Active gateways.
+- Available wireless links.
+- Devices beyond cellular coverage.
+- Devices reachable through cooperative networking.
+- Active transactions.
+- Completed transactions.
+- Pending transactions.
+- Failed transactions.
+- Transaction success rate.
+- Network message delivery rate.
+
+Charts:
+
+- Transaction success rate over time.
+- Conventional versus cooperative transaction performance.
+- Network node availability.
+- Gateway availability.
+- Transaction completion times.
+- Hop-count distribution.
+- Message delivery ratio.
+- Network failures.
+- Route recovery performance.
+
+Dashboard values must be derived from the simulation engine and stored records.
+
+Do not hardcode dashboard metrics.
+
+---
+
+# 13. CELLULAR NETWORK SIMULATOR
+
+Create an interactive simulation environment representing a cellular tower and its surrounding area.
+
+The environment must support:
+
+- One primary tower initially.
+- Configurable tower position.
+- Configurable cellular coverage radius.
+- Device positioning.
+- Device movement.
+- Coverage zones.
+- Strong signal.
+- Weak signal.
+- No signal.
+- Manual cellular connectivity override.
+- Tower outage.
+- Tower restoration.
+- Optional multiple towers in a later milestone.
+
+Use Euclidean distance for the initial simplified coverage model:
+
+d = √((x₂ − x₁)² + (y₂ − y₁)²)
+
+For configurable coverage radius R:
+
+- Within 50% of R: Strong.
+- Between 50% and 100% of R: Weak.
+- Beyond R: No coverage.
+
+This is a simplified simulation model, not an actual cellular propagation model.
+
+Provide configurable parameters.
+
+Users must be able to:
+
+- Move the tower.
+- Change coverage radius.
+- Move devices.
+- Disable cellular connectivity for individual devices.
+- Disable the tower.
+- Restore the tower.
+- Observe changes in coverage and connectivity.
+
+Show coverage visually.
+
+Use distinct visual indicators for strong, weak and unavailable coverage.
+
+---
+
+# 14. DEVICE MANAGEMENT
+
+Each virtual device must contain:
+
+- Device ID.
+- User ID.
+- Display name.
+- Role.
+- Device type.
+- X coordinate.
+- Y coordinate.
+- Cellular signal strength.
+- Cellular connectivity state.
+- Device availability.
+- Wireless communication range.
+- Battery level.
+- Relay capability.
+- Relay availability.
+- Gateway capability.
+- Gateway status.
+- Discovered neighbours.
+- Current route.
+- Current transaction activity.
+- Device status.
+- Last-seen timestamp.
+
+Roles include:
+
+- Customer device.
+- Agent device.
+- Relay device.
+- Gateway device.
+- Network monitoring device, if required.
+
+Allow users to:
+
+- Create devices.
+- Edit devices.
+- Delete devices.
+- Move devices.
+- Activate devices.
+- Deactivate devices.
+- Enable or disable relay capability.
+- Enable or disable gateway capability.
+- Adjust battery level.
+- Adjust communication range.
+- Change cellular connectivity.
+- View device details.
+
+Include seeded fictional devices for the initial demonstration.
+
+---
+
+# 15. DEVICE-TO-DEVICE COMMUNICATION
+
+Implement simulated wireless communication links.
+
+For each active device pair:
+
+1. Calculate Euclidean distance.
+2. Check whether both devices are active.
+3. Check whether relay communication is permitted.
+4. Check whether distance is within communication range.
+5. Establish a wireless link if conditions are satisfied.
+6. Calculate simulated link quality.
+7. Assign a link cost.
+8. Update neighbour lists.
+
+Each wireless link must contain:
+
+- Source device.
+- Destination device.
+- Distance.
+- Communication range.
+- Link quality.
+- Link availability.
+- Latency.
+- Packet delivery probability.
+- Cost.
+- Link type.
+- Last update.
+
+Support:
+
+- Link creation.
+- Link removal.
+- Link failure.
+- Link recovery.
+- Device movement.
+- Dynamic topology changes.
+
+Do not create links between inactive devices.
+
+---
+
+# 16. NEIGHBOUR DISCOVERY
+
+Implement local neighbour discovery.
+
+The initial simulated discovery process must:
+
+1. Identify active devices.
+2. Detect devices within communication range.
+3. Establish mutual wireless link eligibility.
+4. Identify available neighbouring devices.
+5. Update neighbour tables.
+6. Identify reachable gateways.
+7. Update local routing information.
+8. Trigger topology updates.
+
+Discovery must run when:
+
+- Devices move.
+- Devices become active.
+- Devices become inactive.
+- Cellular connectivity changes.
+- Communication ranges change.
+- Links fail.
+- Links recover.
+
+Do not require central-server connectivity for initial local discovery.
+
+---
+
+# 17. NETWORK TOPOLOGY AND VISUALIZATION
+
+Use an interactive network graph.
+
+Visual elements:
+
+- Cellular tower.
+- Customers.
+- Mobile money agents.
+- Relay devices.
+- Gateway devices.
+- Transaction server.
+- Network management server.
+- Cellular links.
+- Wireless mesh links.
+- Unavailable links.
+- Selected route.
+
+Visual states:
+
+- Strong cellular connection.
+- Weak cellular connection.
+- No cellular connection.
+- Available relay.
+- Gateway.
+- Unavailable device.
+- Active transaction route.
+- Failed route.
+- Recovery route.
+
+The topology must update dynamically.
+
+Allow:
+
+- Dragging devices.
+- Selecting devices.
+- Viewing details.
+- Changing node status.
+- Triggering scenarios.
+- Inspecting routes.
+- Highlighting communication paths.
+
+During transactions, animate or progressively highlight message forwarding between devices.
+
+Clearly distinguish:
+
+- Cellular connections.
+- Device-to-device wireless connections.
+- Server connections.
+- Unavailable links.
+- Transaction request paths.
+- Transaction response paths.
+
+Do not display only a static diagram.
+
+---
+
+# 18. NETWORK GRAPH MODEL
+
+Represent the simulated network as a graph.
+
+Vertices:
+
+- Mobile devices.
+- Relay devices.
+- Gateways.
+- Transaction server.
+- Network management server.
+
+Edges:
+
+- Wireless device-to-device links.
+- Cellular gateway-to-server links.
+- Available upstream connectivity.
+
+Each edge must contain a communication cost.
+
+Initial graph rules:
+
+- Devices within range can form wireless links if active and permitted.
+- Devices with usable cellular connectivity can act as gateways.
+- Gateway devices have an available simulated upstream connection.
+- Disconnected devices must not have direct server connectivity unless a route exists through other devices.
+- Disabled devices cannot forward.
+- Links to failed devices must be excluded from routing.
+
+---
+
+# 19. ROUTING ALGORITHMS
+
+Implement at least two routing modes.
+
+## Mode A: Shortest-hop routing
+
+Use Breadth-First Search.
+
+Select a route requiring the fewest wireless forwarding hops to a reachable gateway.
+
+## Mode B: Weighted routing
+
+Use Dijkstra's algorithm with non-negative edge weights.
+
+Routing cost may include:
+
+- Link quality.
+- Communication latency.
+- Hop count.
+- Gateway signal quality.
+- Gateway availability.
+- Device battery.
+- Relay burden.
+- Congestion.
+- Estimated reliability.
+
+Provide a configurable routing mode.
+
+Users must be able to compare routes.
+
+For the initial version, implement shortest-hop routing first.
+
+Weighted routing should be added after the basic routing system works.
+
+Do not implement advanced routing before basic direct, single-hop and multi-hop communication works reliably.
+
+---
+
+# 20. SERVER-ASSISTED RELAY SELECTION
+
+The network management server maintains:
+
+- Registered devices.
+- Available devices.
+- Reported connectivity.
+- Gateways.
+- Neighbour information.
+- Available links.
+- Network topology.
+- Current network status.
+- Reported link quality.
+- Battery levels.
+- Device availability.
+- Routing information.
+- Network events.
+
+Connected devices periodically report their status.
+
+The server calculates routes based on information it has received.
+
+However:
+
+- A disconnected device must not be assumed reachable by the server.
+- The server cannot instruct a device that has no path to it.
+- Initial local forwarding must work independently of central instructions.
+- Devices may use locally discovered routes before receiving updated server routing information.
+- Server route guidance must only be delivered through reachable communication paths.
+
+Implement a clear distinction between:
+
+**Local route discovery** and **server-assisted route coordination**.
+
+---
+
+# 21. MESSAGE FORWARDING ENGINE
+
+Implement a simulated message transport layer.
+
+Every network message must contain:
+
+- Message ID.
+- Transaction ID.
+- Originating device ID.
+- Destination ID.
+- Message type.
+- Payload.
+- Creation timestamp.
+- Expiry time.
+- Hop limit.
+- Current hop count.
+- Route information.
+- Authentication metadata.
+- Message status.
+
+Message types:
+
+- Transaction request.
+- Transaction response.
+- Device status report.
+- Neighbour report.
+- Gateway report.
+- Routing update.
+- Network event.
+- Acknowledgement.
+
+Forwarding rules:
+
+1. Identify the next hop.
+2. Confirm that the next hop is available.
+3. Forward the message.
+4. Increment the hop count.
+5. Record forwarding history.
+6. Prevent loops.
+7. Detect duplicate message IDs.
+8. Enforce maximum hop limit.
+9. Detect forwarding failures.
+10. Attempt alternative routes where available.
+
+Implement:
+
+- Message queues.
+- Store-and-forward behaviour where appropriate.
+- Message expiry.
+- Retry policy.
+- Delivery acknowledgement.
+- Duplicate message suppression.
+- Route failure handling.
+
+A relay must not modify financial transaction content.
+
+---
+
+# 22. SINGLE-HOP COMMUNICATION
+
+Demonstrate:
+
+Device A: Disconnected agent.
+
+Device B: Connected gateway.
+
+Conditions:
+
+- Devices are active.
+- Devices are within wireless range.
+- Device B has usable cellular connectivity.
+- Device B supports relaying.
+
+Expected flow:
+
+1. Device A initiates a transaction.
+2. The system detects no direct cellular connectivity.
+3. Device A discovers Device B.
+4. Device A forwards the request to Device B.
+5. Device B forwards the request to the transaction server.
+6. The transaction server validates and processes the request.
+7. The response returns to Device B.
+8. Device B forwards the response to Device A.
+9. Device A displays the server-confirmed outcome.
+
+Highlight the complete route.
+
+---
+
+# 23. MULTI-HOP COMMUNICATION
+
+Demonstrate:
+
+Device A → Device B → Device C → Gateway D → Server.
+
+Devices B and C must be intermediate relays.
+
+Requirements:
+
+- Every forwarding device must be available.
+- Every wireless link must be valid.
+- The gateway must have upstream connectivity.
+- The forwarding path must not contain loops.
+- Maximum hop limit must be respected.
+- Route failure must be detected.
+- Response messages must be routed back to the origin.
+
+Display:
+
+- Selected route.
+- Hop count.
+- Each forwarding node.
+- Message progress.
+- Estimated latency.
+- Actual simulated latency.
+- Route failures.
+- Retry activity.
+- Final outcome.
+
+---
+
+# 24. GATEWAY MANAGEMENT
+
+A gateway is a device with an available upstream cellular connection capable of forwarding messages to the simulated transaction server.
+
+Gateway attributes:
+
+- Device ID.
+- Gateway status.
+- Cellular signal quality.
+- Upstream latency.
+- Capacity.
+- Available capacity.
+- Battery level.
+- Reliability.
+- Load.
+- Availability timestamp.
+
+Implement gateway selection.
+
+Initially, use shortest-hop routing to reach an available gateway.
+
+Later, implement weighted gateway selection.
+
+Gateway selection must consider available connectivity and route viability, not simply signal strength.
+
+Allow multiple gateways.
+
+Users must be able to:
+
+- Enable a gateway.
+- Disable a gateway.
+- Change its signal quality.
+- Change simulated latency.
+- Change available capacity.
+- Change reliability.
+- Observe selection changes.
+
+---
+
+# 25. DYNAMIC ROUTE RECOVERY
+
+Allow simulation users to:
+
+- Disable a device.
+- Disable a relay.
+- Disable a gateway.
+- Move a device.
+- Reduce communication range.
+- Interrupt a wireless link.
+- Disable cellular connectivity.
+- Restore connectivity.
+
+When a route fails:
+
+1. Detect the failed node or link.
+2. Update the topology.
+3. Mark the affected route unavailable.
+4. Check whether the transaction request was delivered.
+5. Determine whether an alternative route exists.
+6. Recalculate the route.
+7. Retry forwarding using the same transaction ID.
+8. Continue message delivery if a route exists.
+9. Retrieve the transaction status if the outcome is uncertain.
+10. Display the result.
+
+Never create a new transaction ID for an uncertain retry.
+
+If the request may already have reached the transaction server, do not blindly submit a new financial transaction.
+
+Use transaction-status lookup and idempotent retry behaviour.
+
+---
+
+# 26. MOBILE MONEY APPLICATION
+
+Build a functional simulated mobile money platform.
+
+Include customer and agent accounts.
+
+All funds are virtual.
+
+## Customer functions
+
+- Registration.
+- Login.
+- Wallet balance.
+- Money transfer.
+- Receive money.
+- Deposit receipt.
+- Withdrawal request.
+- Balance enquiry.
+- Transaction history.
+- Transaction details.
+- Pending transaction status.
+
+## Agent functions
+
+- Login.
+- Agent float balance.
+- Customer deposit.
+- Customer withdrawal.
+- Money transfer, if permitted.
+- Float enquiry.
+- Transaction history.
+- Transaction status.
+- Network connectivity status.
+
+## Admin functions
+
+- User management.
+- Account management.
+- Wallet configuration.
+- Agent float configuration.
+- Transaction monitoring.
+- Simulation reset.
+- Scenario control.
+
+---
+
+# 27. FINANCIAL TRANSACTION TYPES
+
+Implement the following transactions.
+
+## A. Cash deposit
+
+Transfer electronic value from agent float to customer wallet.
+
+Example:
+
+Agent float: K5,000.
+
+Customer wallet: K100.
+
+Deposit: K50.
+
+Expected:
+
+Agent float: K4,950.
+
+Customer wallet: K150.
+
+## B. Cash withdrawal
+
+Transfer electronic value from customer wallet to agent float.
+
+Example:
+
+Customer wallet: K500.
+
+Agent float: K5,000.
+
+Withdrawal: K100.
+
+Expected:
+
+Customer wallet: K400.
+
+Agent float: K5,100.
+
+The simulated cash handover is separate from the electronic transaction.
+
+## C. Customer-to-customer transfer
+
+Transfer virtual funds from one customer wallet to another.
+
+## D. Balance enquiry
+
+Retrieve the authoritative server balance.
+
+## E. Agent float enquiry
+
+Retrieve the agent's available float.
+
+## F. Transaction history
+
+Display transactions belonging to the authenticated account.
+
+## G. Optional bill payment
+
+Transfer virtual funds to a simulated service provider.
+
+---
+
+# 28. FINANCIAL INTEGRITY
+
+Financial transaction processing must be independent of the communication routing layer.
+
+Implement:
+
+- Server-side authentication.
+- Server-side validation.
+- Authorization.
+- Balance checks.
+- Float checks.
+- Transaction limits.
+- Atomic ledger updates.
+- Database transactions.
+- Idempotency.
+- Unique transaction IDs.
+- Unique request IDs.
+- Duplicate detection.
+- Transaction status tracking.
+- Audit logs.
+
+A successful financial transaction must:
+
+1. Authenticate the originating user.
+2. Validate the transaction type.
+3. Validate accounts.
+4. Validate amount.
+5. Check available funds.
+6. Check agent float where applicable.
+7. Check transaction permissions.
+8. Check transaction ID and idempotency key.
+9. Perform atomic debit and credit operations.
+10. Record ledger entries.
+11. Record transaction status.
+12. Return a confirmation.
+
+Do not update balances separately in a way that could result in partial transactions.
+
+The ledger must be the financial source of truth.
+
+Wallet balances must be derived or reconciled against ledger entries.
+
+---
+
+# 29. TRANSACTION STATUS AND RELIABILITY
+
+Implement the following states:
+
+- Created.
+- Queued.
+- Not submitted.
+- Forwarding.
+- Submitted.
+- Processing.
+- Confirmed.
+- Declined.
+- Pending.
+- Failed.
+- Expired.
+
+Interpretation:
+
+**Not submitted:** The request never reached the transaction server.
+
+**Pending:** The request may have reached the server, but the origin device has not received a definitive result.
+
+**Confirmed:** The server completed and committed the financial transaction.
+
+**Declined:** The server definitively rejected the transaction.
+
+**Failed:** A definitive failure occurred before successful financial processing.
+
+**Expired:** The transaction expired according to configured policy without successful completion.
+
+Never display "Successful" based only on local forwarding.
+
+The authoritative confirmation must come from the transaction server.
+
+---
+
+# 30. IDEMPOTENCY AND DUPLICATE PREVENTION
+
+Implement an idempotency system.
+
+Every financial request must contain:
+
+- Transaction ID.
+- Idempotency key.
+- Originating device ID.
+- Originating user ID.
+- Transaction type.
+- Amount.
+- Destination account.
+- Creation timestamp.
+- Authentication metadata.
+
+If the same transaction is received repeatedly:
+
+- Do not debit or credit again.
+- Return the original transaction outcome when available.
+- Preserve the original transaction ID.
+- Record retry activity.
+- Never treat a repeated message as a new transaction.
+
+Create tests demonstrating that duplicate submissions cannot produce duplicate financial processing.
+
+---
+
+# 31. SECURITY MODEL
+
+Implement realistic security concepts even though the prototype uses virtual funds.
+
+Requirements:
+
+- Password hashing.
+- Authentication.
+- Role-based authorization.
+- Input validation.
+- Secure session handling.
+- Protected API endpoints.
+- Rate limiting.
+- Audit logging.
+- Safe error handling.
+- Transaction integrity.
+- Message authenticity.
+- Replay protection.
+- Idempotency.
+- Secure environment configuration.
+- No hardcoded secrets.
+- No credentials in frontend source.
+- No sensitive financial data exposed to relays.
+
+Relays should only transport protected messages.
+
+Where cryptographic encryption is implemented, use established libraries and standard authenticated encryption.
+
+Do not invent encryption algorithms.
+
+If full cryptographic implementation is outside the hackathon scope, clearly label the security layer as simulated and document what would be required in a real deployment.
+
+Never claim simulated security proves production security.
+
+---
+
+# 32. NETWORK SIMULATION ENGINE
+
+Create a dedicated simulation engine independent of UI components.
+
+Simulation parameters:
+
+- Cellular coverage radius.
+- Device-to-device range.
+- Signal quality.
+- Link latency.
+- Gateway latency.
+- Packet delivery probability.
+- Device availability.
+- Relay availability.
+- Gateway availability.
+- Message retry limit.
+- Message expiry.
+- Hop limit.
+- Network congestion.
+- Battery levels.
+- Simulation speed.
+- Scenario duration.
+
+Support:
+
+- Start.
+- Pause.
+- Resume.
+- Reset.
+- Step forward.
+- Simulation speed control.
+- Scenario selection.
+- Seeded random simulation.
+- Event history.
+
+Suggested simulation speeds:
+
+- 1×.
+- 2×.
+- 5×.
+- 10×.
+- 20×.
+
+The backend must be authoritative for simulation state.
+
+Do not implement the core simulation only using frontend timers.
+
+Prevent duplicate simulation loops.
+
+Reset must clear or appropriately reset simulation-specific data.
+
+Simulation state and transaction persistence must be clearly separated.
+
+---
+
+# 33. SIMULATION SCENARIOS
+
+Create predefined interactive scenarios.
+
+## Scenario 1: Strong cellular connectivity
+
+All relevant devices have usable direct connectivity.
+
+Expected:
+
+Transactions complete directly.
+
+## Scenario 2: Weak cellular connectivity
+
+Some devices have unreliable or degraded direct communication.
+
+Expected:
+
+The simulator may select a better route if one exists.
+
+## Scenario 3: Completely disconnected agent
+
+An agent is beyond cellular coverage.
+
+Expected:
+
+Conventional mode fails.
+
+Cooperative mode succeeds if a viable relay path exists.
+
+## Scenario 4: Single-hop relay
+
+One disconnected device has a connected neighbour.
+
+Expected:
+
+Transaction reaches the server through one relay.
+
+## Scenario 5: Multi-hop relay
+
+An agent is separated from a gateway by several intermediate devices.
+
+Expected:
+
+Message forwarding reaches the gateway through multiple hops.
+
+## Scenario 6: Multiple gateways
+
+Several devices have upstream connectivity.
+
+Expected:
+
+The routing system selects a viable gateway.
+
+## Scenario 7: Relay failure
+
+An intermediate relay becomes unavailable.
+
+Expected:
+
+The route fails and the system attempts an alternative route.
+
+## Scenario 8: Gateway failure
+
+The selected gateway loses connectivity.
+
+Expected:
+
+An alternative gateway is selected if a valid route exists.
+
+## Scenario 9: No viable route
+
+All possible routes are unavailable.
+
+Expected:
+
+Transaction is not submitted or remains pending according to its delivery state.
+
+## Scenario 10: Duplicate request
+
+The same transaction message is submitted multiple times.
+
+Expected:
+
+Only one financial transaction is processed.
+
+## Scenario 11: Network partition
+
+Devices are divided into disconnected groups.
+
+Expected:
+
+Only groups with a viable path to a gateway can reach the transaction server.
+
+## Scenario 12: High relay burden
+
+Several devices depend on one relay.
+
+Expected:
+
+Show relay load and, where possible, route traffic through another viable path.
+
+## Scenario 13: Congestion
+
+Increase demand or simulated link load.
+
+Expected:
+
+Show queueing, latency, delivery impact and gateway selection behaviour.
+
+## Scenario 14: Transaction response interruption
+
+The server processes a transaction, but the confirmation path is interrupted.
+
+Expected:
+
+Transaction remains uncertain at the origin until status recovery.
+
+A status lookup or retry using the same transaction ID must retrieve the authoritative outcome without processing the transaction twice.
+
+---
+
+# 34. CONVENTIONAL VS COOPERATIVE MODE
+
+Implement two modes.
+
+## Conventional mode
+
+A device communicates directly with the transaction server through its own cellular connection.
+
+If it has no cellular connectivity:
+
+- The request cannot be delivered.
+- The transaction must not be falsely marked as completed.
+- Display the failure or unsubmitted status.
+
+## Cooperative mode
+
+A device may communicate through neighbouring devices.
+
+The communication path may include:
+
+- Originating device.
+- One or more relay devices.
+- Gateway device.
+- Transaction server.
+
+The response must return to the originating device through a viable route.
+
+Allow users to switch modes.
+
+Provide identical simulation conditions for fair comparisons.
+
+---
+
+# 35. TRANSACTION MESSAGE VISUALIZATION
+
+Create a live message-flow panel.
+
+Display:
+
+- Transaction ID.
+- Sender.
+- Recipient.
+- Transaction type.
+- Amount.
+- Selected route.
+- Current forwarding device.
+- Hop count.
+- Message status.
+- Retry status.
+- Delivery time.
+- Server processing time.
+- Confirmation time.
+
+Show the request and response separately.
+
+Use a visual animation:
+
+Origin → Relay 1 → Relay 2 → Gateway → Server
+
+Then:
+
+Server → Gateway → Relay 2 → Relay 1 → Origin
+
+Users must be able to inspect each forwarding step.
+
+---
+
+# 36. NETWORK EVENTS
+
+Maintain an event log.
+
+Event types:
+
+- Device activated.
+- Device deactivated.
+- Device moved.
+- Cellular connectivity lost.
+- Cellular connectivity restored.
+- Gateway activated.
+- Gateway unavailable.
+- Relay unavailable.
+- Wireless link established.
+- Wireless link lost.
+- Neighbour discovered.
+- Route discovered.
+- Route selected.
+- Route failed.
+- Alternative route selected.
+- Message forwarded.
+- Message delivered.
+- Message failed.
+- Transaction initiated.
+- Transaction submitted.
+- Transaction confirmed.
+- Transaction declined.
+- Transaction pending.
+- Transaction recovered.
+
+Each event should include:
+
+- Event ID.
+- Event type.
+- Timestamp.
+- Related device.
+- Related transaction, where applicable.
+- Description.
+- Severity.
+- Metadata.
+
+---
+
+# 37. PERFORMANCE ANALYTICS
+
+Calculate metrics from actual simulation activity.
+
+## Transaction metrics
+
+- Total initiated transactions.
+- Total confirmed transactions.
+- Total declined transactions.
+- Total pending transactions.
+- Total failed transactions.
+- Success rate.
+- Average completion time.
+- Median completion time.
+- Transaction response time.
+- Transaction delivery rate.
+
+## Network metrics
+
+- Total devices.
+- Active devices.
+- Connected devices.
+- Disconnected devices.
+- Gateways.
+- Active links.
+- Failed links.
+- Devices outside coverage.
+- Devices reachable cooperatively.
+- Network availability.
+- Message delivery ratio.
+
+## Routing metrics
+
+- Average hop count.
+- Maximum hop count.
+- Route discovery time.
+- Route recovery time.
+- Gateway selection.
+- Route failure rate.
+- Alternative route success.
+
+## Coverage extension
+
+Calculate:
+
+- Number of devices that can directly reach the server.
+- Number of devices that cannot directly reach the server.
+- Number of devices that become reachable through cooperative networking.
+- Percentage of devices gaining simulated server reachability.
+
+Use explicit definitions.
+
+Do not confuse:
+
+- Cellular coverage.
+- Wi-Fi/device-to-device range.
+- Gateway reachability.
+- Transaction success.
+
+## Relay metrics
+
+- Messages forwarded.
+- Forwarding load.
+- Relay availability.
+- Relay battery consumption, if simulated.
+- Relay burden.
+- Number of dependent devices.
+
+---
+
+# 38. PERFORMANCE EVALUATION
+
+The application must support repeatable experiments.
+
+For each scenario:
+
+1. Configure simulation conditions.
+2. Select communication mode.
+3. Run the simulation.
+4. Collect metrics.
+5. Record the results.
+6. Reset the scenario.
+7. Run the comparison mode under identical conditions.
+8. Compare outcomes.
+
+Support multiple trials.
+
+Use seeded random values so experiments can be repeated.
+
+Provide a results table.
+
+Suggested comparison:
+
+| Metric | Conventional | Cooperative |
+|---|---:|---:|
+| Transactions initiated | Calculated | Calculated |
+| Transactions confirmed | Calculated | Calculated |
+| Success rate | Calculated | Calculated |
+| Average completion time | Calculated | Calculated |
+| Message delivery ratio | Calculated | Calculated |
+| Average hop count | Calculated | Calculated |
+| Coverage extension | Calculated | Calculated |
+| Route recovery rate | Calculated | Calculated |
+| Pending transactions | Calculated | Calculated |
+
+Do not invent results.
+
+Every metric must be generated from the simulation.
+
+Clearly label all data:
+
+**SIMULATED DATA — NOT REAL MOBILE NETWORK OR MOBILE MONEY PROVIDER DATA.**
+
+---
+
+# 39. DATABASE DESIGN
+
+Use a structured relational database.
+
+Recommended entities:
+
+- Users.
+- Roles.
+- Devices.
+- Agents.
+- Customers.
+- Wallets.
+- Agent floats.
+- Towers.
+- Simulation configurations.
+- Simulation sessions.
+- Simulation scenarios.
+- Network nodes.
+- Network links.
+- Neighbour tables.
+- Gateways.
+- Routing records.
+- Network events.
+- Messages.
+- Message forwarding history.
+- Transactions.
+- Ledger entries.
+- Transaction status history.
+- Idempotency records.
+- Performance metrics.
+- Audit logs.
+- Settings.
+
+Use:
+
+- Primary keys.
+- Foreign keys.
+- Unique constraints.
+- Indexes.
+- Transactions.
+- Timestamps.
+- Database migrations.
+- Validation.
+
+Maintain financial integrity.
+
+Avoid unnecessary duplicate data.
+
+---
+
+# 40. API DESIGN
+
+Create REST APIs for:
+
+## Authentication
+
+- Register.
+- Login.
+- Logout.
+- Current user.
+- Session management.
+
+## Devices
+
+- List devices.
+- Create device.
+- Update device.
+- Delete device.
+- Move device.
+- Activate/deactivate.
+- Change cellular connectivity.
+- Change relay capability.
+- Change gateway capability.
+
+## Network
+
+- Get topology.
+- Discover neighbours.
+- Get gateways.
+- Get routes.
+- Calculate routes.
+- Update network state.
+- Get network events.
+
+## Simulation
+
+- Start.
+- Pause.
+- Resume.
+- Reset.
+- Step.
+- Change speed.
+- Change configuration.
+- Trigger scenario.
+- Get simulation state.
+
+## Transactions
+
+- Initiate deposit.
+- Initiate withdrawal.
+- Initiate transfer.
+- Balance enquiry.
+- Float enquiry.
+- Transaction status.
+- Transaction history.
+- Idempotent retry.
+
+## Messages
+
+- Submit message.
+- Forward message.
+- Acknowledge message.
+- Get forwarding history.
+- Get message status.
+
+## Analytics
+
+- Overview metrics.
+- Network metrics.
+- Transaction metrics.
+- Routing metrics.
+- Coverage-extension metrics.
+- Scenario comparison.
+- Export reports.
+
+Validate all requests.
+
+Return consistent API responses.
+
+Implement appropriate error handling.
+
+---
+
+# 41. REAL-TIME COMMUNICATION
+
+Use Socket.IO for real-time simulation updates.
+
+Events may include:
+
+- simulation:started.
+- simulation:paused.
+- simulation:resumed.
+- simulation:reset.
+- device:updated.
+- device:moved.
+- topology:updated.
+- link:created.
+- link:failed.
+- gateway:updated.
+- route:selected.
+- route:failed.
+- message:forwarded.
+- message:delivered.
+- transaction:initiated.
+- transaction:updated.
+- transaction:confirmed.
+- transaction:pending.
+- network:event.
+- metrics:updated.
+
+Do not create unnecessary events.
+
+Ensure clients can reconnect and receive current simulation state.
+
+The backend must remain authoritative.
+
+---
+
+# 42. UI/UX REQUIREMENTS
+
+Create a polished, professional, hackathon-quality interface.
+
+Design direction:
+
+- Modern fintech.
+- Network engineering dashboard.
+- Professional dark theme by default.
+- Optional light theme.
+- Clear typography.
+- Strong contrast.
+- Accessible colour usage.
+- Responsive layout.
+- Smooth but purposeful animations.
+- Consistent spacing.
+- Clean cards.
+- Clear charts.
+- Professional tables.
+- Meaningful icons.
+- Functional controls.
+
+Suggested colour direction:
+
+- Deep navy.
+- Blue.
+- Cyan.
+- Teal.
+- Green for successful transactions.
+- Amber for warnings.
+- Red for failures.
+- Grey for unavailable states.
+
+Avoid:
+
+- Excessive gradients.
+- Unnecessary glassmorphism.
+- Cluttered layouts.
+- Oversized decorative elements.
+- Cartoonish networking visuals.
+- Inconsistent icons.
+- Fake buttons.
+- Unnecessary animations.
+
+Create an interface that could realistically be demonstrated to university judges, telecom engineers, innovation challenge organisers and financial technology stakeholders.
+
+---
+
+# 43. INTERACTIVE SIMULATION CENTRE
+
+The simulation centre must be the primary demonstration area.
+
+Layout:
+
+## Main network canvas
+
+- Tower.
+- Devices.
+- Wireless links.
+- Gateway nodes.
+- Transaction server.
+- Coverage zones.
+- Selected route.
+
+## Side panel
+
+- Device properties.
+- Connectivity status.
+- Battery.
+- Neighbours.
+- Relay capability.
+- Gateway status.
+- Available routes.
+
+## Simulation controls
+
+- Start.
+- Pause.
+- Resume.
+- Reset.
+- Step.
+- Speed.
+- Scenario selection.
+- Add device.
+- Move device.
+- Disable device.
+- Enable device.
+- Disable gateway.
+- Restore gateway.
+- Change coverage.
+- Change wireless range.
+
+## Transaction controls
+
+- Select originating device.
+- Select recipient.
+- Select transaction type.
+- Enter amount.
+- Initiate transaction.
+- Choose conventional/cooperative mode.
+- View transaction status.
+
+## Live monitoring
+
+- Selected route.
+- Hop count.
+- Message flow.
+- Delivery status.
+- Completion time.
+- Network events.
+- Performance statistics.
+
+---
+
+# 44. DEMO MODE
+
+Create a dedicated hackathon demonstration mode.
+
+Preconfigure a fictional rural network.
+
+Example:
+
+- Tower near a fictional rural community.
+- Agent A beyond cellular coverage.
+- Customer B within weak coverage.
+- Relay C.
+- Relay D.
+- Gateway E with strong connectivity.
+- Alternative Gateway F.
+- Transaction server.
+
+Demo sequence:
+
+## Demonstration 1: Conventional failure
+
+1. Select disconnected agent.
+2. Initiate K50 withdrawal.
+3. Use conventional mode.
+4. Show that the request cannot reach the server.
+5. Explain the coverage limitation.
+
+## Demonstration 2: Single-hop success
+
+1. Enable cooperative mode.
+2. Enable a nearby connected gateway.
+3. Ensure both devices are within range.
+4. Initiate the transaction.
+5. Visualize forwarding.
+6. Display server confirmation.
+
+## Demonstration 3: Multi-hop success
+
+1. Move the agent farther away.
+2. Introduce intermediate relay devices.
+3. Initiate transaction.
+4. Visualize the multi-hop route.
+5. Display the transaction confirmation.
+
+## Demonstration 4: Relay failure
+
+1. Disable one intermediate relay.
+2. Show route failure.
+3. Attempt alternative route selection.
+4. Show recovery or pending outcome.
+
+## Demonstration 5: Duplicate protection
+
+1. Submit a transaction.
+2. Simulate a lost confirmation.
+3. Retry using the original transaction ID.
+4. Show that the transaction is not processed twice.
+
+## Demonstration 6: Multiple gateways
+
+1. Activate two gateways.
+2. Configure different connectivity qualities.
+3. Initiate transactions.
+4. Show gateway selection and routing.
+
+The demo mode must be resettable and repeatable.
+
+---
+
+# 45. TESTING
+
+Create automated tests.
+
+## Unit tests
+
+- Cellular coverage calculations.
+- Device distance calculations.
+- Neighbour discovery.
+- Link establishment.
+- Link failure.
+- Graph construction.
+- BFS routing.
+- Dijkstra routing.
+- Gateway selection.
+- Hop limit.
+- Loop prevention.
+- Message expiry.
+- Duplicate message detection.
+- Transaction validation.
+- Wallet balance.
+- Agent float.
+- Idempotency.
+- Ledger consistency.
+- Route recovery.
+- Transaction state transitions.
+
+## Integration tests
+
+- Direct transaction.
+- Single-hop transaction.
+- Multi-hop transaction.
+- Disconnected device.
+- Multiple gateways.
+- Relay failure.
+- Gateway failure.
+- Alternative-route recovery.
+- Lost transaction response.
+- Duplicate transaction submission.
+- Insufficient wallet balance.
+- Insufficient agent float.
+- Unauthorized transaction.
+- Concurrent transactions.
+- Simulation reset.
+
+## Security tests
+
+- Unauthorized API access.
+- Role violations.
+- Invalid input.
+- Invalid amounts.
+- Negative amounts.
+- Duplicate transaction IDs.
+- Replay attempts.
+- Tampered message.
+- Transaction ownership validation.
+
+## Acceptance criteria
+
+The system must demonstrate:
+
+1. A connected device completes a transaction directly.
+2. A disconnected device fails in conventional mode.
+3. A disconnected device succeeds through a single-hop gateway.
+4. A disconnected device succeeds through a multi-hop route.
+5. An unavailable relay is excluded from routing.
+6. An alternative route is selected when available.
+7. A gateway failure is handled.
+8. No route results in a truthful failure or pending status.
+9. Duplicate transactions do not duplicate financial processing.
+10. Insufficient funds result in rejection.
+11. Agent float is validated.
+12. Wallet balances remain consistent.
+13. Transaction history is correct.
+14. The network visualization matches backend topology.
+15. Analytics reflect actual simulation results.
+
+---
+
+# 46. DEVELOPMENT MILESTONES
+
+Do not implement the entire application in one uncontrolled coding session.
+
+Work in stages.
+
+## Milestone 1 — Project inspection and foundation
+
+Inspect:
+
+- Existing files.
+- Project structure.
+- Dependencies.
+- Scripts.
+- Database.
+- Current implementation.
+- Errors.
+- Development environment.
+
+Establish:
+
+- Architecture.
+- Folder structure.
+- Development scripts.
+- Frontend.
+- Backend.
+- Database.
+- Environment configuration.
+
+Do not proceed without reporting findings.
+
+## Milestone 2 — UI foundation
+
+Implement:
+
+- App layout.
+- Navigation.
+- Dashboard shell.
+- Responsive design.
+- Theme.
+- Reusable components.
+- Routing.
+
+## Milestone 3 — Authentication and users
+
+Implement:
+
+- Login.
+- Registration or seeded demo users.
+- Roles.
+- Protected routes.
+- Backend authorization.
+
+## Milestone 4 — Devices and tower simulation
+
+Implement:
+
+- Tower.
+- Coverage.
+- Devices.
+- Positioning.
+- Cellular status.
+- Device management.
+
+## Milestone 5 — Wireless topology
+
+Implement:
+
+- Device-to-device links.
+- Neighbour discovery.
+- Topology visualization.
+- Dynamic link updates.
+
+## Milestone 6 — Routing
+
+Implement:
+
+- Graph construction.
+- BFS.
+- Gateway discovery.
+- Single-hop routing.
+- Multi-hop routing.
+- Route visualization.
+
+## Milestone 7 — Mobile money engine
+
+Implement:
+
+- Users.
+- Wallets.
+- Agent floats.
+- Deposits.
+- Withdrawals.
+- Transfers.
+- Enquiries.
+- Transaction history.
+- Ledger.
+- Idempotency.
+
+## Milestone 8 — Message forwarding
+
+Implement:
+
+- Message transport.
+- Forwarding.
+- Acknowledgement.
+- Hop limit.
+- Loop prevention.
+- Duplicate detection.
+- Message queues.
+
+## Milestone 9 — Cooperative transaction delivery
+
+Implement:
+
+- Conventional mode.
+- Cooperative mode.
+- Single-hop transactions.
+- Multi-hop transactions.
+- Transaction request and response routing.
+
+## Milestone 10 — Dynamic recovery
+
+Implement:
+
+- Link failure.
+- Device failure.
+- Gateway failure.
+- Alternative routes.
+- Transaction status recovery.
+
+## Milestone 11 — Simulation scenarios
+
+Implement all predefined scenarios.
+
+## Milestone 12 — Analytics and evaluation
+
+Implement:
+
+- Metrics.
+- Comparison.
+- Repeated trials.
+- Charts.
+- Reports.
+
+## Milestone 13 — Security and reliability refinement
+
+Review:
+
+- Authentication.
+- Authorization.
+- Financial integrity.
+- Idempotency.
+- Replay protection.
+- Validation.
+- Audit trail.
+
+## Milestone 14 — Final hackathon polish
+
+Implement:
+
+- Demo mode.
+- Seeded scenarios.
+- Error handling.
+- Responsive design.
+- Documentation.
+- Presentation support.
+- Final testing.
+
+---
+
+# 47. DEVELOPMENT RULES
+
+Follow these rules strictly.
+
+## Rule 1: Inspect before coding
+
+Never assume the project structure.
+
+Read the existing code before making changes.
+
+## Rule 2: Preserve existing working functionality
+
+Do not unnecessarily rewrite the entire project.
+
+## Rule 3: One milestone at a time
+
+Do not build everything at once.
+
+## Rule 4: Provide complete code
+
+When modifying a file, provide its complete contents where practical.
+
+Identify exact file paths.
+
+## Rule 5: Give exact commands
+
+When commands are needed, specify:
+
+- Working directory.
+- Command.
+- Expected output.
+- Verification procedure.
+
+Use PowerShell-compatible commands when the development environment is Windows.
+
+Prefer copy-and-paste PowerShell instructions where suitable.
+
+## Rule 6: Test every milestone
+
+Do not claim a feature works without verifying it.
+
+## Rule 7: No fake functionality
+
+Do not create:
+
+- Fake transaction confirmations.
+- Static dashboard statistics.
+- Unresponsive buttons.
+- Placeholder charts presented as real data.
+- Frontend-only financial processing.
+- Fake authentication.
+- Nonfunctional routes.
+- Mock network behaviour that contradicts backend state.
+
+## Rule 8: Backend-authoritative state
+
+The backend must control:
+
+- Simulation state.
+- Routing decisions.
+- Transaction processing.
+- Wallet balances.
+- Ledger.
+- Message delivery.
+- Network events.
+
+## Rule 9: Explain technical decisions
+
+Explain important architecture and networking decisions briefly and clearly.
+
+## Rule 10: Keep the scope realistic
+
+Prioritize a working, tested prototype over unnecessary features.
+
+## Rule 11: No unnecessary AI
+
+Do not add AI, blockchain, machine learning or unrelated technologies unless they provide a clearly justified contribution and are approved.
+
+## Rule 12: Be transparent about limitations
+
+Clearly distinguish simulation from real wireless communication.
+
+---
+
+# 48. EXPECTED FINAL DELIVERABLES
+
+Produce:
+
+1. Fully functional CoopMesh web application.
+2. Interactive cellular coverage simulator.
+3. Interactive device network topology.
+4. Device discovery and neighbour management.
+5. Single-hop communication.
+6. Multi-hop communication.
+7. Gateway selection.
+8. Server-assisted route management.
+9. Route failure detection.
+10. Dynamic route recovery.
+11. Simulated mobile money application.
+12. Customer wallet.
+13. Agent float.
+14. Deposit functionality.
+15. Withdrawal functionality.
+16. Customer transfer functionality.
+17. Balance enquiry.
+18. Transaction history.
+19. Message-forwarding visualization.
+20. Network monitoring dashboard.
+21. Conventional-versus-cooperative comparison.
+22. Performance analytics.
+23. Predefined hackathon scenarios.
+24. Database schema and migrations.
+25. Automated tests.
+26. Technical documentation.
+27. Setup instructions.
+28. Demo instructions.
+29. Architecture diagrams.
+30. Project limitations.
+31. Final presentation material or presentation outline.
+
+---
+
+# 49. FINAL TECHNICAL DOCUMENTATION
+
+Create documentation containing:
+
+## Chapter 1: Introduction
+
+- Background.
+- Problem statement.
+- Aim.
+- Objectives.
+- Significance.
+- Scope.
+- Limitations.
+
+## Chapter 2: System Analysis and Design
+
+- Requirements.
+- Functional requirements.
+- Non-functional requirements.
+- User roles.
+- System architecture.
+- Use cases.
+- Database design.
+- Network topology.
+- Routing design.
+
+## Chapter 3: Implementation
+
+- Technology stack.
+- Frontend.
+- Backend.
+- Database.
+- Simulation engine.
+- Networking engine.
+- Transaction engine.
+- Security.
+
+## Chapter 4: Testing and Evaluation
+
+- Test cases.
+- Scenarios.
+- Metrics.
+- Results.
+- Conventional versus cooperative comparison.
+- Limitations of simulation.
+
+## Chapter 5: Conclusion and Recommendations
+
+- Summary.
+- Findings.
+- Contributions.
+- Limitations.
+- Future development.
+
+Clearly label all simulated results.
+
+Do not invent findings before the application has been tested.
+
+---
+
+# 50. FUTURE DEVELOPMENT
+
+Discuss potential future research and deployment directions without implementing them prematurely:
+
+- Real Wi-Fi Direct.
+- Bluetooth-based communication.
+- Wi-Fi mesh equipment.
+- Store-and-forward networking.
+- Opportunistic networking.
+- Secure device identity.
+- Real cryptographic message protection.
+- Operator partnerships.
+- Approved mobile money integration.
+- Rural connectivity pilot testing.
+- Physical range and throughput experiments.
+- Battery impact studies.
+- Network congestion studies.
+- Real-world user evaluation.
+- Regulatory and telecommunications compliance.
+- Mobile application implementation.
+- Offline transaction queueing with carefully designed transaction semantics.
+
+Future implementation must account for real-world limitations, including smartphone background restrictions, relay consent, privacy, battery use, wireless interference, throughput limitations, operator policies, financial regulations and mobile money security requirements.
+
+---
+
+# 51. FIRST ACTION REQUIRED
+
+Before writing code:
+
+1. Inspect the existing project directory.
+2. Identify whether an existing application is present.
+3. Identify the development environment.
+4. Inspect dependencies.
+5. Inspect the current architecture.
+6. Identify existing functionality.
+7. Identify errors and risks.
+8. Propose a practical implementation architecture.
+9. Propose the folder structure.
+10. Identify the database schema.
+11. Define the simulation engine.
+12. Define the networking engine.
+13. Define the financial transaction engine.
+14. Break the project into milestones.
+15. Identify the highest-risk technical challenges.
+16. Recommend the first milestone to implement.
+
+Do not begin implementation until the project inspection and development plan have been presented.
+
+After presenting the plan, wait for approval to begin Milestone 1.
+
+---
+
+# 52. DEFINITION OF SUCCESS
+
+CoopMesh is considered a successful hackathon prototype when a judge can:
+
+1. Open the application.
+2. View the simulated tower and mobile devices.
+3. Observe cellular coverage.
+4. Move a device outside coverage.
+5. Initiate a simulated mobile money transaction.
+6. Observe conventional communication fail.
+7. Switch to cooperative communication.
+8. Observe neighbouring devices relay the transaction message.
+9. See the message reach a connected gateway.
+10. Observe the transaction server validate and process it.
+11. Receive a confirmed response through the mesh.
+12. See wallet balances update correctly.
+13. Disable a relay and observe route recovery or an appropriate pending outcome.
+14. Submit the same transaction again and verify duplicate protection.
+15. Compare conventional and cooperative performance using calculated simulation metrics.
+
+The application must be technically credible, visually compelling, understandable to non-technical judges and sufficiently rigorous to withstand questions from networking, software engineering, cybersecurity and fintech evaluators.
+
+**Begin by inspecting the existing project and preparing the development plan. Do not code until the inspection and plan have been reviewed.**
+
