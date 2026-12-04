@@ -3,6 +3,8 @@ import { calculateMetrics, runComparisonExperiment } from '../server/analytics/a
 import { createDatabase } from '../server/db/database.ts';
 import { PREDEFINED_SCENARIOS, seedDatabase } from '../server/db/seed.ts';
 import { processFinancialTransactionOnServer } from '../server/finance/transactionServer.ts';
+import { deleteAccountTransaction } from '../server/finance/transactionDeletion.ts';
+import { findDemoUser } from '../server/routes/authRoutes.ts';
 import {
   dispatchTransactionThroughNetwork,
   recoverOrRetryTransaction,
@@ -67,6 +69,34 @@ describe('CoopMesh Core Simulation, Routing & Financial Integrity Tests', () => 
     seedDatabase(db);
     recomputeTopology(db, 0);
   });
+
+  it('uses CoopMesh branding for the seeded administrator and migrates legacy branding', () => {
+    const getAdminName = () =>
+      (db.prepare("SELECT full_name FROM users WHERE id = 'USR-ADMIN'").get() as { full_name: string }).full_name;
+    const getCustomerName = (id: string) =>
+      (db.prepare('SELECT full_name FROM users WHERE id = ?').get(id) as { full_name: string }).full_name;
+
+    expect(getAdminName()).toBe('CoopMesh Administrator');
+    expect(getCustomerName('USR-CUST-1')).toBe('Chanda Mwenya');
+    expect(getCustomerName('USR-CUST-2')).toBe('Mwansa Mwape');
+    db.prepare("UPDATE users SET full_name = 'LinkForge' WHERE id = 'USR-ADMIN'").run();
+    db.prepare("UPDATE users SET full_name = 'Chanda Tembo' WHERE id = 'USR-CUST-1'").run();
+    db.prepare("UPDATE users SET full_name = 'Mwansa Zulu' WHERE id = 'USR-CUST-2'").run();
+
+    seedDatabase(db);
+
+    expect(getAdminName()).toBe('CoopMesh Administrator');
+    expect(getCustomerName('USR-CUST-1')).toBe('Chanda Mwenya');
+    expect(getCustomerName('USR-CUST-2')).toBe('Mwansa Mwape');
+  });
+
+  it("uses Chanda Mwenya's customer account as the default customer demo login", () => {
+    expect(findDemoUser(db, 'CUSTOMER')).toMatchObject({
+      id: 'USR-CUST-1',
+      full_name: 'Chanda Mwenya',
+    });
+  });
+
   it('1. Calculates Euclidean cellular coverage zones accurately (Strong, Weak, None, Outage)', () => {
     const tower = { x: 650, y: 320, coverageRadius: 260, isActive: true };
     expect(calculateDistance(0, 0, 3, 4)).toBe(5);
@@ -120,7 +150,7 @@ describe('CoopMesh Core Simulation, Routing & Financial Integrity Tests', () => 
       idempotencyKey: 'KEY-CONV-FAIL-1',
       originDeviceId: 'DEV-AGENT-A',
       originUserId: 'USR-AGENT-1',
-      type: 'CASH_WITHDRAWAL',
+      type: 'CASH_DEPOSIT',
       amount: 50,
       counterpartyUserId: 'USR-CUST-1',
       mode: 'CONVENTIONAL',
@@ -128,7 +158,9 @@ describe('CoopMesh Core Simulation, Routing & Financial Integrity Tests', () => 
 
     expect(result.transaction.status).toBe('NOT_SUBMITTED');
     const wallet = db.prepare(`SELECT balance FROM wallets WHERE user_id = 'USR-CUST-1'`).get() as { balance: number };
-    expect(wallet.balance).toBe(500); // Unchanged
+    const agentFloat = db.prepare(`SELECT float_balance FROM agent_floats WHERE user_id = 'USR-AGENT-1'`).get() as { float_balance: number };
+    expect(wallet.balance).toBe(500);
+    expect(agentFloat.float_balance).toBe(5000);
   });
 
   it('5. Cooperative mode completes multi-hop withdrawal and updates wallet & float atomically', () => {
@@ -153,7 +185,7 @@ describe('CoopMesh Core Simulation, Routing & Financial Integrity Tests', () => 
     expect(agentFloat.float_balance).toBe(5100);
   });
 
-  it('6. Single-hop relay and dynamic route recovery on relay & gateway failures', () => {
+  it('6. Single-hop relay and alternate route selection on relay & gateway failures', () => {
     // Scenario 4: Single-hop
     applyScenario(db, 'SCN-04');
     const singleHop = dispatchTransactionThroughNetwork(db, {
@@ -168,7 +200,7 @@ describe('CoopMesh Core Simulation, Routing & Financial Integrity Tests', () => 
     expect(singleHop.transaction.status).toBe('CONFIRMED');
     expect(singleHop.transaction.hopCount).toBe(1);
 
-    // Scenario 7: Relay C failure -> recovers via Relay D -> Gateway F
+    // Scenario 7: Relay C is offline before dispatch; route via Relay D -> Gateway F
     applyScenario(db, 'SCN-07');
     const relayRecovery = dispatchTransactionThroughNetwork(db, {
       idempotencyKey: 'KEY-RF-1',
@@ -184,6 +216,8 @@ describe('CoopMesh Core Simulation, Routing & Financial Integrity Tests', () => 
 
     // Scenario 8: Gateway E failure -> fails over to Gateway F
     applyScenario(db, 'SCN-08');
+    db.prepare("UPDATE simulation_configs SET seed = 23 WHERE id = 'DEFAULT'").run();
+    expect(getAllDevices(db).find((device) => device.id === 'DEV-GW-F')?.cellularState).toBe('WEAK');
     const gwRecovery = dispatchTransactionThroughNetwork(db, {
       idempotencyKey: 'KEY-GF-1',
       originDeviceId: 'DEV-AGENT-A',
@@ -195,6 +229,41 @@ describe('CoopMesh Core Simulation, Routing & Financial Integrity Tests', () => 
     });
     expect(gwRecovery.transaction.status).toBe('CONFIRMED');
     expect(gwRecovery.transaction.gatewayId).toBe('DEV-GW-F');
+    expect(gwRecovery.transaction.routePath).not.toContain('DEV-GW-E');
+    expect(gwRecovery.steps.some((step) => step.note.includes('retransmission'))).toBe(true);
+  });
+
+  it('uses valid agent cash deposits for the guided multi-hop and alternate-route demos', () => {
+    applyScenario(db, 'SCN-05');
+    const multiHop = dispatchTransactionThroughNetwork(db, {
+      idempotencyKey: 'KEY-DEMO-MULTI-HOP-DEPOSIT',
+      originDeviceId: 'DEV-AGENT-A',
+      originUserId: 'USR-AGENT-1',
+      type: 'CASH_DEPOSIT',
+      amount: 50,
+      counterpartyUserId: 'USR-CUST-1',
+      mode: 'COOPERATIVE',
+    });
+
+    expect(multiHop.transaction.status).toBe('CONFIRMED');
+    expect(multiHop.transaction.routePath).toEqual(['DEV-AGENT-A', 'DEV-RELAY-C', 'DEV-GW-E']);
+    expect(multiHop.transaction.gatewayId).toBe('DEV-GW-E');
+
+    applyScenario(db, 'SCN-07');
+    const recoveredRoute = dispatchTransactionThroughNetwork(db, {
+      idempotencyKey: 'KEY-DEMO-RECOVERY-DEPOSIT',
+      originDeviceId: 'DEV-AGENT-A',
+      originUserId: 'USR-AGENT-1',
+      type: 'CASH_DEPOSIT',
+      amount: 50,
+      counterpartyUserId: 'USR-CUST-1',
+      mode: 'COOPERATIVE',
+    });
+
+    expect(recoveredRoute.transaction.status).toBe('CONFIRMED');
+    expect(recoveredRoute.transaction.routePath).not.toContain('DEV-RELAY-C');
+    expect(recoveredRoute.transaction.routePath).toContain('DEV-RELAY-D');
+    expect(recoveredRoute.transaction.gatewayId).toBe('DEV-GW-F');
   });
 
   it('7. Prevents duplicate processing and recovers lost response (PENDING -> CONFIRMED) idempotently', () => {
@@ -1031,5 +1100,93 @@ describe('CoopMesh Core Simulation, Routing & Financial Integrity Tests', () => 
     expect(db.prepare(
       'SELECT COUNT(*) AS count FROM ledger_entries WHERE transaction_id = ?'
     ).get('TXN-RBAC-VALID-CUSTOMER-WITHDRAWAL')).toMatchObject({ count: 2 });
+  });
+
+  it('26. Allows transaction participants to permanently delete a transaction after seven days', () => {
+    const dispatched = dispatchTransactionThroughNetwork(db, {
+      idempotencyKey: 'KEY-DELETE-OLD-TXN',
+      originDeviceId: 'DEV-AGENT-A',
+      originUserId: 'USR-AGENT-1',
+      type: 'CASH_DEPOSIT',
+      amount: 50,
+      counterpartyUserId: 'USR-CUST-1',
+      mode: 'COOPERATIVE',
+    });
+    const transactionId = dispatched.transaction.id;
+    const createdAt = new Date(Date.now() - 8 * 24 * 60 * 60 * 1000).toISOString();
+    db.prepare('UPDATE transactions SET created_at = ? WHERE id = ?').run(createdAt, transactionId);
+
+    const walletBefore = db.prepare(
+      'SELECT balance FROM wallets WHERE user_id = ?'
+    ).get('USR-CUST-1') as { balance: number };
+    const agentFloatBefore = db.prepare(
+      'SELECT float_balance FROM agent_floats WHERE user_id = ?'
+    ).get('USR-AGENT-1') as { float_balance: number };
+
+    expect(deleteAccountTransaction(db, transactionId, 'USR-CUST-1', 'CUSTOMER')).toEqual({
+      status: 'deleted',
+    });
+
+    expect(db.prepare('SELECT COUNT(*) AS count FROM transactions WHERE id = ?').get(transactionId))
+      .toMatchObject({ count: 0 });
+    for (const table of [
+      'ledger_entries',
+      'transaction_status_history',
+      'idempotency_records',
+      'messages',
+      'message_forwarding_history',
+      'network_events',
+    ]) {
+      expect(db.prepare(`SELECT COUNT(*) AS count FROM ${table} WHERE transaction_id = ?`).get(transactionId))
+        .toMatchObject({ count: 0 });
+    }
+
+    expect(db.prepare(`
+      SELECT COUNT(*) AS count FROM audit_logs
+      WHERE action = 'TRANSACTION_DELETED' AND resource_id = ?
+    `).get(transactionId)).toMatchObject({ count: 1 });
+    expect(db.prepare(`
+      SELECT COUNT(*) AS count FROM deleted_transaction_idempotency_keys
+      WHERE idempotency_key = ?
+    `).get('KEY-DELETE-OLD-TXN')).toMatchObject({ count: 1 });
+    expect(db.prepare('SELECT balance FROM wallets WHERE user_id = ?').get('USR-CUST-1'))
+      .toEqual(walletBefore);
+    expect(db.prepare('SELECT float_balance FROM agent_floats WHERE user_id = ?').get('USR-AGENT-1'))
+      .toEqual(agentFloatBefore);
+    expect(() => dispatchTransactionThroughNetwork(db, {
+      idempotencyKey: 'KEY-DELETE-OLD-TXN',
+      originDeviceId: 'DEV-AGENT-A',
+      originUserId: 'USR-AGENT-1',
+      type: 'CASH_DEPOSIT',
+      amount: 50,
+      counterpartyUserId: 'USR-CUST-1',
+      mode: 'COOPERATIVE',
+    })).toThrow('This idempotency key belongs to a deleted transaction and cannot be reused.');
+  });
+
+  it('27. Blocks transaction deletion before seven days and for non-participants or staff', () => {
+    const dispatched = dispatchTransactionThroughNetwork(db, {
+      idempotencyKey: 'KEY-DELETE-RECENT-TXN',
+      originDeviceId: 'DEV-AGENT-A',
+      originUserId: 'USR-AGENT-1',
+      type: 'CASH_DEPOSIT',
+      amount: 50,
+      counterpartyUserId: 'USR-CUST-1',
+      mode: 'COOPERATIVE',
+    });
+    const transactionId = dispatched.transaction.id;
+    const createdAtMs = Date.parse(dispatched.transaction.createdAt);
+    const availableAtMs = createdAtMs + 7 * 24 * 60 * 60 * 1000;
+
+    expect(deleteAccountTransaction(db, transactionId, 'USR-CUST-1', 'CUSTOMER', availableAtMs - 1))
+      .toMatchObject({ status: 'too_recent', availableAt: new Date(availableAtMs).toISOString() });
+    expect(deleteAccountTransaction(db, transactionId, 'USR-CUST-2', 'CUSTOMER', availableAtMs).status)
+      .toBe('forbidden');
+    expect(deleteAccountTransaction(db, transactionId, 'USR-ADMIN', 'ADMIN', availableAtMs).status)
+      .toBe('forbidden');
+    expect(db.prepare('SELECT COUNT(*) AS count FROM transactions WHERE id = ?').get(transactionId))
+      .toMatchObject({ count: 1 });
+    expect(deleteAccountTransaction(db, transactionId, 'USR-CUST-1', 'CUSTOMER', availableAtMs).status)
+      .toBe('deleted');
   });
 });

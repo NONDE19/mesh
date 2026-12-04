@@ -73,13 +73,14 @@ export function applyScenario(
       db.prepare(`UPDATE simulation_configs SET communication_mode = 'COOPERATIVE', routing_mode = 'DIJKSTRA_WEIGHTED' WHERE id = 'DEFAULT'`).run();
       break;
 
-    case 'SCN-07': // Relay failure (Relay C offline, traffic reroutes via Relay D -> GW F)
+    case 'SCN-07': // Relay C is offline before forwarding; select the alternate route via Relay D -> GW F.
       db.prepare(`UPDATE devices SET is_active = 0 WHERE id = 'DEV-RELAY-C'`).run();
       db.prepare(`UPDATE simulation_configs SET communication_mode = 'COOPERATIVE', routing_mode = 'BFS_SHORTEST_HOP' WHERE id = 'DEFAULT'`).run();
       break;
 
     case 'SCN-08': // Gateway failure (GW E loses upstream cellular, failover to GW F)
       db.prepare(`UPDATE devices SET manual_cellular_override = 'NONE', gateway_enabled = 0 WHERE id = 'DEV-GW-E'`).run();
+      db.prepare(`UPDATE devices SET manual_cellular_override = 'WEAK' WHERE id = 'DEV-GW-F'`).run();
       db.prepare(`UPDATE simulation_configs SET communication_mode = 'COOPERATIVE', routing_mode = 'BFS_SHORTEST_HOP' WHERE id = 'DEFAULT'`).run();
       break;
 

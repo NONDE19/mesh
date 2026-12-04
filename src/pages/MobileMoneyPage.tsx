@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { RefreshCw, Send } from 'lucide-react';
+import { ChevronDown, ChevronUp, RefreshCw, Send } from 'lucide-react';
 import { MessageFlowPanel } from '../components/MessageFlowPanel';
 import { CellularIndicator, TxnStatusIndicator } from '../components/StatusText';
 import { useAuth } from '../context/AuthContext';
@@ -24,6 +24,8 @@ export function MobileMoneyPage() {
   const { state, transactions, lastDispatch, setLastDispatch, updateConfig, refreshAll } = useSimulation();
   const [accounts, setAccounts] = useState<AccountSummary[]>([]);
   const [ledger, setLedger] = useState<LedgerEntry[]>([]);
+  const [historyExpanded, setHistoryExpanded] = useState(false);
+  const [ledgerExpanded, setLedgerExpanded] = useState(false);
   const [type, setType] = useState<TransactionType>(user?.role === 'AGENT' ? 'CASH_DEPOSIT' : 'C2C_TRANSFER');
   const [counterpartyId, setCounterpartyId] = useState(user?.role === 'AGENT' ? 'USR-CUST-1' : 'USR-CUST-2');
   const [amount, setAmount] = useState('50');
@@ -314,9 +316,21 @@ export function MobileMoneyPage() {
           <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden">
             <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
               <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Account Transaction History</h3>
-              <span className="text-xs text-slate-500 dark:text-slate-400">{transactions.length} records</span>
+              <div className="flex items-center gap-3">
+                <span className="text-xs text-slate-500 dark:text-slate-400">{transactions.length} records</span>
+                <button
+                  type="button"
+                  onClick={() => setHistoryExpanded((expanded) => !expanded)}
+                  aria-expanded={historyExpanded}
+                  aria-controls="mobile-money-transaction-history"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap"
+                >
+                  {historyExpanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+                  <span>{historyExpanded ? 'Hide history' : 'Show history'}</span>
+                </button>
+              </div>
             </div>
-            <div className="overflow-x-auto">
+            <div id="mobile-money-transaction-history" hidden={!historyExpanded} className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400">
                   <tr>
@@ -363,10 +377,20 @@ export function MobileMoneyPage() {
           </div>
 
           <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800">
+            <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
               <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Authoritative Ledger Entries</h3>
+              <button
+                type="button"
+                onClick={() => setLedgerExpanded((expanded) => !expanded)}
+                aria-expanded={ledgerExpanded}
+                aria-controls="mobile-money-ledger-entries"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap"
+              >
+                {ledgerExpanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+                <span>{ledgerExpanded ? 'Hide ledger' : 'Show ledger'}</span>
+              </button>
             </div>
-            <div className="overflow-x-auto">
+            <div id="mobile-money-ledger-entries" hidden={!ledgerExpanded} className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400">
                   <tr>

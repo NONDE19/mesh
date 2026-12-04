@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Bar,
@@ -26,11 +27,16 @@ import {
   Network,
   Smartphone,
   Users,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 
 export function DashboardPage() {
   const { metrics, state, transactions } = useSimulation();
   const { user } = useAuth();
+  const [customerActivityExpanded, setCustomerActivityExpanded] = useState(false);
+  const [agentActivityExpanded, setAgentActivityExpanded] = useState(false);
+  const [recentTransactionsExpanded, setRecentTransactionsExpanded] = useState(false);
 
   if (user?.role === 'CUSTOMER') {
     const myTransactions = transactions
@@ -92,30 +98,44 @@ export function DashboardPage() {
         <section className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden">
           <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
             <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Recent activity</h2>
-            <Link to="/transactions" className="inline-flex items-center gap-1 text-xs font-medium text-cyan-600 dark:text-cyan-400">
-              See all <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-          {myTransactions.length === 0 ? (
-            <div className="p-6 text-sm text-slate-500 dark:text-slate-400">No recent transactions.</div>
-          ) : (
-            <div className="divide-y divide-slate-100 dark:divide-slate-800">
-              {myTransactions.map((txn) => (
-                <div key={txn.id} className="px-5 py-3 flex items-center justify-between gap-4">
-                  <div>
-                    <div className="text-sm font-medium text-slate-900 dark:text-white">
-                      {txn.type.replaceAll('_', ' ').toLowerCase().replace(/^\w/, (c) => c.toUpperCase())}
-                    </div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{new Date(txn.createdAt).toLocaleString()}</div>
-                  </div>
-                  <div className="text-right">
-                    <div className="font-mono tabular-nums text-sm font-semibold text-slate-900 dark:text-white">K{txn.amount.toFixed(2)}</div>
-                    <TxnStatusIndicator status={txn.status} />
-                  </div>
-                </div>
-              ))}
+            <div className="flex items-center gap-3">
+              <Link to="/transactions" className="inline-flex items-center gap-1 text-xs font-medium text-cyan-600 dark:text-cyan-400">
+                See all <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+              <button
+                type="button"
+                onClick={() => setCustomerActivityExpanded((expanded) => !expanded)}
+                aria-expanded={customerActivityExpanded}
+                aria-controls="customer-recent-activity"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap"
+              >
+                {customerActivityExpanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+                <span>{customerActivityExpanded ? 'Hide history' : 'Show history'}</span>
+              </button>
             </div>
-          )}
+          </div>
+          <div id="customer-recent-activity" hidden={!customerActivityExpanded}>
+            {myTransactions.length === 0 ? (
+              <div className="p-6 text-sm text-slate-500 dark:text-slate-400">No recent transactions.</div>
+            ) : (
+              <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                {myTransactions.map((txn) => (
+                  <div key={txn.id} className="px-5 py-3 flex items-center justify-between gap-4">
+                    <div>
+                      <div className="text-sm font-medium text-slate-900 dark:text-white">
+                        {txn.type.replaceAll('_', ' ').toLowerCase().replace(/^\w/, (c) => c.toUpperCase())}
+                      </div>
+                      <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{new Date(txn.createdAt).toLocaleString()}</div>
+                    </div>
+                    <div className="text-right">
+                      <div className="font-mono tabular-nums text-sm font-semibold text-slate-900 dark:text-white">K{txn.amount.toFixed(2)}</div>
+                      <TxnStatusIndicator status={txn.status} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </section>
       </div>
     );
@@ -195,30 +215,44 @@ export function DashboardPage() {
         <section className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden">
           <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
             <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Recent agent activity</h2>
-            <Link to="/transactions" className="inline-flex items-center gap-1 text-xs font-medium text-cyan-600 dark:text-cyan-400">
-              See all <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-          {myTransactions.length === 0 ? (
-            <div className="p-6 text-sm text-slate-500 dark:text-slate-400">No recent transactions.</div>
-          ) : (
-            <div className="divide-y divide-slate-100 dark:divide-slate-800">
-              {myTransactions.map((txn) => (
-                <div key={txn.id} className="px-5 py-3 flex items-center justify-between gap-4">
-                  <div>
-                    <div className="text-sm font-medium text-slate-900 dark:text-white">
-                      {txn.type.replaceAll('_', ' ').toLowerCase().replace(/^\w/, (c) => c.toUpperCase())}
-                    </div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{new Date(txn.createdAt).toLocaleString()}</div>
-                  </div>
-                  <div className="text-right">
-                    <div className="font-mono tabular-nums text-sm font-semibold text-slate-900 dark:text-white">K{txn.amount.toFixed(2)}</div>
-                    <TxnStatusIndicator status={txn.status} />
-                  </div>
-                </div>
-              ))}
+            <div className="flex items-center gap-3">
+              <Link to="/transactions" className="inline-flex items-center gap-1 text-xs font-medium text-cyan-600 dark:text-cyan-400">
+                See all <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+              <button
+                type="button"
+                onClick={() => setAgentActivityExpanded((expanded) => !expanded)}
+                aria-expanded={agentActivityExpanded}
+                aria-controls="agent-recent-activity"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap"
+              >
+                {agentActivityExpanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+                <span>{agentActivityExpanded ? 'Hide history' : 'Show history'}</span>
+              </button>
             </div>
-          )}
+          </div>
+          <div id="agent-recent-activity" hidden={!agentActivityExpanded}>
+            {myTransactions.length === 0 ? (
+              <div className="p-6 text-sm text-slate-500 dark:text-slate-400">No recent transactions.</div>
+            ) : (
+              <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                {myTransactions.map((txn) => (
+                  <div key={txn.id} className="px-5 py-3 flex items-center justify-between gap-4">
+                    <div>
+                      <div className="text-sm font-medium text-slate-900 dark:text-white">
+                        {txn.type.replaceAll('_', ' ').toLowerCase().replace(/^\w/, (c) => c.toUpperCase())}
+                      </div>
+                      <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{new Date(txn.createdAt).toLocaleString()}</div>
+                    </div>
+                    <div className="text-right">
+                      <div className="font-mono tabular-nums text-sm font-semibold text-slate-900 dark:text-white">K{txn.amount.toFixed(2)}</div>
+                      <TxnStatusIndicator status={txn.status} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </section>
       </div>
     );
@@ -373,16 +407,29 @@ export function DashboardPage() {
       <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden">
         <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
           <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Recent Transactions</h2>
-          <Link to="/transactions" className="text-xs font-medium text-cyan-600 dark:text-cyan-400 hover:underline">
-            View All Transactions
-          </Link>
-        </div>
-        {transactions.length === 0 ? (
-          <div className="p-6 text-sm text-slate-500 dark:text-slate-400">
-            No transactions recorded yet. Open the Network Simulator or Mobile Money App to run a transaction.
+          <div className="flex items-center gap-3">
+            <Link to="/transactions" className="text-xs font-medium text-cyan-600 dark:text-cyan-400 hover:underline">
+              View All Transactions
+            </Link>
+            <button
+              type="button"
+              onClick={() => setRecentTransactionsExpanded((expanded) => !expanded)}
+              aria-expanded={recentTransactionsExpanded}
+              aria-controls="dashboard-recent-transactions"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap"
+            >
+              {recentTransactionsExpanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+              <span>{recentTransactionsExpanded ? 'Hide history' : 'Show history'}</span>
+            </button>
           </div>
-        ) : (
-          <div className="overflow-x-auto">
+        </div>
+        <div id="dashboard-recent-transactions" hidden={!recentTransactionsExpanded}>
+          {transactions.length === 0 ? (
+            <div className="p-6 text-sm text-slate-500 dark:text-slate-400">
+              No transactions recorded yet. Open the Network Simulator or Mobile Money App to run a transaction.
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400">
                 <tr>
@@ -414,7 +461,8 @@ export function DashboardPage() {
               </tbody>
             </table>
           </div>
-        )}
+          )}
+        </div>
       </div>
     </div>
   );

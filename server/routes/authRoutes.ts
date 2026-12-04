@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
+import type Database from 'better-sqlite3';
 import { Router } from 'express';
 import { z } from 'zod';
 import { UserProfile, UserRole } from '../../src/types/coopmesh.ts';
@@ -8,6 +9,27 @@ import { rateLimit, requireAuth, requireRole, signAuthToken } from '../middlewar
 import { recomputeTopology } from '../network/topologyEngine.ts';
 
 export const authRouter = Router();
+
+type DemoUser = {
+  id: string;
+  email: string;
+  full_name: string;
+  role: UserRole;
+  is_active: number;
+};
+
+export function findDemoUser(db: Database.Database, role: UserRole): DemoUser | undefined {
+  if (role === 'CUSTOMER') {
+    const preferredCustomer = db
+      .prepare('SELECT id, email, full_name, role, is_active FROM users WHERE id = ? AND role = ? AND is_active = 1')
+      .get('USR-CUST-1', 'CUSTOMER') as DemoUser | undefined;
+    if (preferredCustomer) return preferredCustomer;
+  }
+
+  return db
+    .prepare('SELECT id, email, full_name, role, is_active FROM users WHERE role = ? AND is_active = 1 ORDER BY id ASC LIMIT 1')
+    .get(role) as DemoUser | undefined;
+}
 
 function buildUserProfile(userId: string): UserProfile | null {
   const db = getDb();
@@ -168,9 +190,7 @@ authRouter.post('/auth/demo-login', rateLimit(40, 60_000), (req, res) => {
   }
 
   const db = getDb();
-  const user = db
-    .prepare('SELECT id, email, full_name, role, is_active FROM users WHERE role = ? AND is_active = 1 ORDER BY id ASC LIMIT 1')
-    .get(parsed.data.role) as { id: string; email: string; full_name: string; role: UserRole; is_active: number } | undefined;
+  const user = findDemoUser(db, parsed.data.role);
 
   if (!user) {
     res.status(404).json({ error: `No active demo account available for role ${parsed.data.role}.` });

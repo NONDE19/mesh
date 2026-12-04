@@ -209,6 +209,13 @@ export function dispatchTransactionThroughNetwork(
     counterparty?.id ?? input.counterpartyUserId ?? null;
   const requestedCounterpartyAccount = input.counterpartyAccount ?? null;
 
+  const deletedIdempotencyKey = db
+    .prepare('SELECT 1 FROM deleted_transaction_idempotency_keys WHERE idempotency_key = ?')
+    .get(input.idempotencyKey);
+  if (deletedIdempotencyKey) {
+    throw new Error('This idempotency key belongs to a deleted transaction and cannot be reused.');
+  }
+
   // Check idempotency identity before attempting transaction recovery.
   const existingByIdem = db
     .prepare('SELECT * FROM transactions WHERE idempotency_key = ?')
@@ -433,9 +440,23 @@ function executeForwardingForTransaction(
         return { transaction: updatedTxn, steps, serverResult: null, duplicatePrevented: false, recovered: false };
       }
 
-      const roll = rng.next();
       const linkExistsAndValid = Boolean(link && link.available && toDevice && toDevice.isActive);
-      const packetDelivered = linkExistsAndValid && roll <= (link!.deliveryProbability - config.congestionFactor * 0.12);
+      const deliveryThreshold = linkExistsAndValid
+        ? link!.deliveryProbability - config.congestionFactor * 0.12
+        : 0;
+      const maxTransmissionAttempts = linkExistsAndValid
+        ? Math.max(1, config.messageRetryLimit + 1)
+        : 1;
+      let transmissionAttempts = 0;
+      let packetDelivered = false;
+      while (transmissionAttempts < maxTransmissionAttempts) {
+        transmissionAttempts++;
+        if (linkExistsAndValid && rng.next() <= deliveryThreshold) {
+          packetDelivered = true;
+          break;
+        }
+        if (!linkExistsAndValid) rng.next();
+      }
 
       if (!packetDelivered) {
         const failStep = insertForwardStep(db, {
@@ -506,13 +527,14 @@ function executeForwardingForTransaction(
         }
       }
 
-      const hopLatency = Math.round((link!.latencyMs + config.congestionFactor * 25) * 10) / 10;
+      const hopLatency =
+        Math.round((link!.latencyMs + config.congestionFactor * 25) * transmissionAttempts * 10) / 10;
       totalForwardLatencyMs += hopLatency;
 
       // Activity-driven RF battery drain on transmitting sender & receiving relay
       const activityScale = 1 + config.congestionFactor * 1.4;
-      const senderDrain = Number((0.45 * activityScale).toFixed(2));
-      const relayDrain = Number((0.75 * activityScale).toFixed(2));
+      const senderDrain = Number((0.45 * activityScale * transmissionAttempts).toFixed(2));
+      const relayDrain = Number((0.75 * activityScale * transmissionAttempts).toFixed(2));
       db.prepare('UPDATE devices SET battery_level = MAX(2, ROUND(battery_level - ?, 2)) WHERE id = ?').run(senderDrain, fromId);
       if (toDevice && toDevice.id !== gatewayId) {
         db.prepare('UPDATE devices SET battery_level = MAX(2, ROUND(battery_level - ?, 2)) WHERE id = ?').run(relayDrain, toDevice.id);
@@ -525,9 +547,9 @@ function executeForwardingForTransaction(
         stepOrder: stepOrder++,
         fromNodeId: fromId,
         toNodeId: toId,
-        status: attempts > 0 ? 'RETRIED' : 'DELIVERED',
+        status: attempts > 0 || transmissionAttempts > 1 ? 'RETRIED' : 'DELIVERED',
         latencyMs: hopLatency,
-        note: `Hop ${i + 1} delivered via ${link!.linkType} (${link!.linkQuality}% quality)`,
+        note: `Hop ${i + 1} delivered${transmissionAttempts > 1 ? ` after ${transmissionAttempts - 1} retransmission(s)` : ''} via ${link!.linkType} (${link!.linkQuality}% quality)`,
       });
       steps.push(fwdStep);
       emit?.('message:forwarded', fwdStep);

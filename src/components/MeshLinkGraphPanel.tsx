@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as d3 from 'd3';
-import { GitFork, Radio, RotateCcw, Wifi, WifiOff } from 'lucide-react';
+import { ChevronDown, ChevronUp, GitFork, Radio, RotateCcw, Wifi, WifiOff } from 'lucide-react';
 import {
   MessageForwardingStep,
   RouteCalculationResult,
@@ -136,6 +136,7 @@ export function MeshLinkGraphPanel({
   const [hoveredLinkId, setHoveredLinkId] = useState<string | null>(null);
   const [layoutVersion, setLayoutVersion] = useState(0);
   const [linkBusy, setLinkBusy] = useState(false);
+  const [detailsExpanded, setDetailsExpanded] = useState(false);
 
   const graphHeight = 320;
 
@@ -1096,33 +1097,44 @@ export function MeshLinkGraphPanel({
             <RotateCcw className="w-3 h-3 shrink-0" />
             <span>Re-layout</span>
           </button>
+          <button
+            type="button"
+            onClick={() => setDetailsExpanded((expanded) => !expanded)}
+            aria-expanded={detailsExpanded}
+            aria-controls="mesh-link-details"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap shrink-0"
+          >
+            {detailsExpanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+            <span>{detailsExpanded ? 'Hide graph' : 'Show graph'}</span>
+          </button>
         </div>
       </div>
 
-      {/* D3 Force-Directed Graph Canvas */}
-      <div
-        ref={containerRef}
-        className="relative w-full rounded-lg bg-slate-950 border border-slate-800 overflow-hidden"
-      >
-        <svg
-          ref={svgRef}
-          width={graphWidth}
-          height={graphHeight}
-          className="w-full h-[320px] block select-none"
-          role="img"
-          aria-label="Interactive D3 force-directed mesh link graph showing node connections, latency, and signal strength"
-        />
-        {visibleLinks.length === 0 && (
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none px-4 text-center">
-            <div className="px-4 py-2.5 rounded-lg bg-slate-900/95 border border-slate-700 text-xs text-slate-300">
-              No active D2D mesh links match this filter — switch to &ldquo;All Links&rdquo; or restore a relay/gateway node.
+      <div id="mesh-link-details" hidden={!detailsExpanded} className="space-y-3">
+        {/* D3 Force-Directed Graph Canvas */}
+        <div
+          ref={containerRef}
+          className="relative w-full rounded-lg bg-slate-950 border border-slate-800 overflow-hidden"
+        >
+          <svg
+            ref={svgRef}
+            width={graphWidth}
+            height={graphHeight}
+            className="w-full h-[320px] block select-none"
+            role="img"
+            aria-label="Interactive D3 force-directed mesh link graph showing node connections, latency, and signal strength"
+          />
+          {visibleLinks.length === 0 && (
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none px-4 text-center">
+              <div className="px-4 py-2.5 rounded-lg bg-slate-900/95 border border-slate-700 text-xs text-slate-300">
+                No active D2D mesh links match this filter — switch to &ldquo;All Links&rdquo; or restore a relay/gateway node.
+              </div>
             </div>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
 
-      {/* Selected / Hovered Link Telemetry Bar (fixed min-height prevents layout shift on hover) */}
-      <div className="pt-2 min-h-[36px] border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
+        {/* Selected / Hovered Link Telemetry Bar (fixed min-height prevents layout shift on hover) */}
+        <div className="pt-2 min-h-[36px] border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
         {activeInspectLink ? (
           <>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-600 dark:text-slate-300">
@@ -1169,6 +1181,7 @@ export function MeshLinkGraphPanel({
             Click or hover any link edge to inspect latency and signal strength; drag nodes to untangle or double-click to release.
           </span>
         )}
+      </div>
       </div>
     </div>
   );

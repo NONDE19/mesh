@@ -45,8 +45,8 @@ export const PREDEFINED_SCENARIOS: ScenarioDefinition[] = [
     number: 5,
     title: 'Multi-Hop Relay',
     category: 'Cooperative Forwarding',
-    description: 'Agent A is positioned deep in the rural zone, connected via Relay C and Relay D to Gateway E.',
-    expectedOutcome: 'Message traverses 3 wireless hops (Agent A → Relay C → Relay D → Gateway E → Server) and returns.',
+    description: 'Agent A is positioned outside cellular coverage and reaches Gateway E through Relay C.',
+    expectedOutcome: 'Message traverses 2 wireless hops (Agent A → Relay C → Gateway E → Server) and returns.',
     recommendedMode: 'COOPERATIVE',
   },
   {
@@ -61,10 +61,10 @@ export const PREDEFINED_SCENARIOS: ScenarioDefinition[] = [
   {
     id: 'SCN-07',
     number: 7,
-    title: 'Relay Failure & Recovery',
+    title: 'Relay C Unavailable — Alternate Route',
     category: 'Fault Tolerance',
-    description: 'Primary intermediate Relay C is deactivated while an alternative path via Relay D and Relay H remains viable.',
-    expectedOutcome: 'Failed relay is excluded and traffic reroutes dynamically along the surviving alternative path.',
+    description: 'Relay C is offline before the request starts; Relay D and Gateway F remain available.',
+    expectedOutcome: 'Routing excludes Relay C and selects the available route through Relay D to Gateway F.',
     recommendedMode: 'COOPERATIVE',
   },
   {
@@ -162,9 +162,21 @@ export const PREDEFINED_SCENARIOS: ScenarioDefinition[] = [
 export function seedDatabase(db: Database.Database, options?: { forceReset?: boolean }): void {
   const existingUsers = db.prepare('SELECT COUNT(*) as cnt FROM users').get() as { cnt: number };
   if (existingUsers.cnt > 0 && !options?.forceReset) {
+    const now = new Date().toISOString();
     db.prepare(
-      `UPDATE users SET full_name = 'LinkForge', updated_at = ? WHERE id = 'USR-ADMIN' AND full_name = 'Dalitso Phiri (Admin)'`
-    ).run(new Date().toISOString());
+      `UPDATE users SET full_name = 'CoopMesh Administrator', updated_at = ?
+       WHERE id = 'USR-ADMIN' AND full_name IN ('LinkForge', 'Dalitso Phiri (Admin)')`
+    ).run(now);
+    db.prepare(`
+      UPDATE users
+      SET full_name = CASE id
+        WHEN 'USR-CUST-1' THEN 'Chanda Mwenya'
+        WHEN 'USR-CUST-2' THEN 'Mwansa Mwape'
+      END,
+      updated_at = ?
+      WHERE (id = 'USR-CUST-1' AND full_name = 'Chanda Tembo')
+         OR (id = 'USR-CUST-2' AND full_name = 'Mwansa Zulu')
+    `).run(now);
     return;
   }
 
@@ -218,10 +230,10 @@ export function seedDatabase(db: Database.Database, options?: { forceReset?: boo
       INSERT INTO users (id, email, password_hash, full_name, phone_number, role, is_active, created_at, updated_at)
       VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?)
     `);
-    insertUser.run('USR-ADMIN', 'admin@coopmesh.zm', passwordHash, 'LinkForge', '+260970000001', 'ADMIN', now, now);
+    insertUser.run('USR-ADMIN', 'admin@coopmesh.zm', passwordHash, 'CoopMesh Administrator', '+260970000001', 'ADMIN', now, now);
     insertUser.run('USR-AGENT-1', 'agent.mutale@coopmesh.zm', passwordHash, 'Mutale Mulenga (Agent)', '+260970000101', 'AGENT', now, now);
-    insertUser.run('USR-CUST-1', 'customer.chanda@coopmesh.zm', passwordHash, 'Chanda Tembo', '+260970000201', 'CUSTOMER', now, now);
-    insertUser.run('USR-CUST-2', 'customer.mwansa@coopmesh.zm', passwordHash, 'Mwansa Zulu', '+260970000202', 'CUSTOMER', now, now);
+    insertUser.run('USR-CUST-1', 'customer.chanda@coopmesh.zm', passwordHash, 'Chanda Mwenya', '+260970000201', 'CUSTOMER', now, now);
+    insertUser.run('USR-CUST-2', 'customer.mwansa@coopmesh.zm', passwordHash, 'Mwansa Mwape', '+260970000202', 'CUSTOMER', now, now);
     insertUser.run('USR-OP-1', 'operator.banda@coopmesh.zm', passwordHash, 'Thandiwe Banda (Analyst)', '+260970000301', 'OPERATOR', now, now);
     insertUser.run('USR-BILLER-ZESCO', 'biller.zesco@coopmesh.zm', passwordHash, 'Rural Power Utility (Simulated)', '+260970000900', 'CUSTOMER', now, now);
 

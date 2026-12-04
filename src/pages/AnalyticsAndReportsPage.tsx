@@ -23,22 +23,28 @@ export function AnalyticsPage() {
   const [seed, setSeed] = useState(2026);
   const [routingMode, setRoutingMode] = useState<RoutingMode>('BFS_SHORTEST_HOP');
   const [running, setRunning] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const canRun = user?.role === 'ADMIN' || user?.role === 'OPERATOR' || user?.role === 'AGENT';
 
-  const loadComparisons = () => {
-    apiRequest<{ comparisons: TrialComparisonRow[] }>('/api/analytics/comparisons')
-      .then((res) => setComparisons(res.comparisons))
-      .catch(() => {});
+  const loadComparisons = async () => {
+    try {
+      const res = await apiRequest<{ comparisons: TrialComparisonRow[] }>('/api/analytics/comparisons');
+      setComparisons(res.comparisons);
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to load comparison results.');
+    }
   };
 
   useEffect(() => {
-    loadComparisons();
+    void loadComparisons();
   }, []);
 
   const handleRunExperiment = async (e: React.FormEvent) => {
     e.preventDefault();
     setRunning(true);
+    setError(null);
     try {
       await apiRequest('/api/analytics/experiment', {
         method: 'POST',
@@ -49,7 +55,9 @@ export function AnalyticsPage() {
           routingMode,
         }),
       });
-      loadComparisons();
+      await loadComparisons();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to run the comparison experiment.');
     } finally {
       setRunning(false);
     }
@@ -139,6 +147,12 @@ export function AnalyticsPage() {
             <span>{running ? 'Running...' : 'Run Comparison'}</span>
           </button>
         </form>
+      )}
+
+      {error && (
+        <div role="alert" className="rounded-lg border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200">
+          Analytics error: {error}
+        </div>
       )}
 
       <div className="p-5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">

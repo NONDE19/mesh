@@ -17,12 +17,21 @@ function isViableGateway(device: VirtualDevice, tower: Tower): boolean {
   return device.gatewayLoad < device.gatewayCapacity;
 }
 
-function isViableRelay(device: VirtualDevice): boolean {
+function isViableRelay(device: VirtualDevice, tower: Tower): boolean {
+  const isUnavailableGateway =
+    (device.gatewayCapable || device.role === 'GATEWAY') &&
+    (!device.gatewayEnabled ||
+      device.cellularState === 'NONE' ||
+      (!tower.isActive &&
+        device.manualCellularOverride !== 'STRONG' &&
+        device.manualCellularOverride !== 'WEAK'));
+
   return (
     device.isActive &&
     device.batteryLevel > 5 &&
     device.relayCapable &&
-    device.relayAvailable
+    device.relayAvailable &&
+    !isUnavailableGateway
   );
 }
 
@@ -175,7 +184,7 @@ export function findShortestHopRouteBFS(
     // Intermediate nodes beyond origin must be viable relays (or gateways)
     if (current.nodeId !== originDeviceId) {
       const currDev = deviceMap.get(current.nodeId);
-      if (!currDev || !isViableRelay(currDev)) continue;
+      if (!currDev || !isViableRelay(currDev, tower)) continue;
     }
 
     const neighbours = adj.get(current.nodeId) ?? [];
@@ -185,7 +194,7 @@ export function findShortestHopRouteBFS(
       if (!nextDev) continue;
 
       // Neighbour must be either a viable gateway OR a viable relay
-      if (!isViableGateway(nextDev, tower) && !isViableRelay(nextDev)) continue;
+      if (!isViableGateway(nextDev, tower) && !isViableRelay(nextDev, tower)) continue;
 
       visited.add(edge.neighbourId);
       queue.push({
@@ -331,14 +340,14 @@ export function findWeightedRouteDijkstra(
     }
 
     if (currentHops >= hopLimit) continue;
-    if (currentId !== originDeviceId && !isViableRelay(currentDev)) continue;
+    if (currentId !== originDeviceId && !isViableRelay(currentDev, tower)) continue;
 
     const neighbours = adj.get(currentId) ?? [];
     for (const edge of neighbours) {
       if (!unvisited.has(edge.neighbourId)) continue;
       const nextDev = deviceMap.get(edge.neighbourId);
       if (!nextDev) continue;
-      if (!isViableGateway(nextDev, tower) && !isViableRelay(nextDev)) continue;
+      if (!isViableGateway(nextDev, tower) && !isViableRelay(nextDev, tower)) continue;
 
       const edgeWeight = calculateEdgeWeight(currentDev, nextDev, edge.link, congestionFactor);
       const alt = smallestDist + edgeWeight;

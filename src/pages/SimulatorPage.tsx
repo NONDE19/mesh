@@ -96,7 +96,7 @@ export function SimulatorPage() {
   const [bannerMsg, setBannerMsg] = useState<string | null>(null);
   const [demoPanelOpen, setDemoPanelOpen] = useState(false);
   const [activeDemoStep, setActiveDemoStep] = useState<number | null>(null);
-  const [heatmapVisible, setHeatmapVisible] = useState(true);
+  const [heatmapVisible, setHeatmapVisible] = useState(false);
   const [heatmapScope, setHeatmapScope] = useState<HeatmapScope>('ALL_PATH');
   const [heatmapBandwidth, setHeatmapBandwidth] = useState(52);
   const [heatmapOpacity, setHeatmapOpacity] = useState(0.8);
@@ -105,7 +105,7 @@ export function SimulatorPage() {
   const [isPlayingFlow, setIsPlayingFlow] = useState<boolean>(false);
   const [loopFlow, setLoopFlow] = useState<boolean>(false);
   const completedStepCountRef = useRef<number | null>(null);
-  const [collisionAlertsVisible, setCollisionAlertsVisible] = useState<boolean>(true);
+  const [collisionAlertsVisible, setCollisionAlertsVisible] = useState<boolean>(false);
   const [channelOverrides, setChannelOverrides] = useState<Record<string, FrequencyChannelId>>({});
   const [forcedBurstNodeIds, setForcedBurstNodeIds] = useState<string[]>([]);
   const [showSignalTransfers, setShowSignalTransfers] = useState<boolean>(true);
@@ -178,35 +178,48 @@ export function SimulatorPage() {
     if (!isPlayingFlow || dispatchSteps.length === 0) return;
 
     const hopDurationMs = Math.max(220, Math.round(850 / Math.max(0.25, playbackSpeed)));
+    const hopPauseMs = 500;
     let currentIdx = activeStepIndex >= 0 && activeStepIndex < dispatchSteps.length ? activeStepIndex : 0;
     let startTime = performance.now() - Math.min(0.99, Math.max(0, stepProgress)) * hopDurationMs;
+    let pauseUntil: number | null = null;
     let rafId = 0;
     let cancelled = false;
 
     const tick = (now: number) => {
       if (cancelled) return;
-      const elapsed = now - startTime;
-      const t = Math.min(1, elapsed / hopDurationMs);
-      setStepProgress(t);
+      if (pauseUntil !== null) {
+        if (now < pauseUntil) {
+          setStepProgress(1);
+          rafId = requestAnimationFrame(tick);
+          return;
+        }
 
-      if (t >= 1) {
+        pauseUntil = null;
         if (currentIdx < dispatchSteps.length - 1) {
           currentIdx += 1;
           startTime = now;
           setActiveStepIndex(currentIdx);
           setStepProgress(0);
-          rafId = requestAnimationFrame(tick);
         } else if (loopFlow) {
           currentIdx = 0;
           startTime = now;
           setActiveStepIndex(0);
           setStepProgress(0);
-          rafId = requestAnimationFrame(tick);
         } else {
           completedStepCountRef.current = dispatchSteps.length;
           setIsPlayingFlow(false);
+          return;
         }
+        rafId = requestAnimationFrame(tick);
         return;
+      }
+
+      const elapsed = now - startTime;
+      const t = Math.min(1, elapsed / hopDurationMs);
+      setStepProgress(t);
+
+      if (t >= 1) {
+        pauseUntil = now + hopPauseMs;
       }
 
       rafId = requestAnimationFrame(tick);
@@ -623,19 +636,20 @@ export function SimulatorPage() {
     setBannerMsg(null);
     try {
       const scenarioMap: Record<number, { scenarioId: string; mode: 'CONVENTIONAL' | 'COOPERATIVE'; routing: 'BFS_SHORTEST_HOP' | 'DIJKSTRA_WEIGHTED'; lostResp?: boolean; label: string }> = {
-        1: { scenarioId: 'SCN-03', mode: 'CONVENTIONAL', routing: 'BFS_SHORTEST_HOP', label: 'Demo 1: Disconnected Agent A attempts K50 withdrawal in Conventional Mode (fails truthfully).' },
+        1: { scenarioId: 'SCN-03', mode: 'CONVENTIONAL', routing: 'BFS_SHORTEST_HOP', label: 'Demo 1: Disconnected Agent A attempts a K50 cash deposit in Conventional Mode (not submitted).' },
         2: { scenarioId: 'SCN-04', mode: 'COOPERATIVE', routing: 'BFS_SHORTEST_HOP', label: 'Demo 2: Single-Hop Cooperative relay via Gateway E.' },
         3: { scenarioId: 'SCN-05', mode: 'COOPERATIVE', routing: 'BFS_SHORTEST_HOP', label: 'Demo 3: Multi-Hop Cooperative relay across Relay C → Gateway E.' },
-        4: { scenarioId: 'SCN-07', mode: 'COOPERATIVE', routing: 'BFS_SHORTEST_HOP', label: 'Demo 4: Relay C offline — dynamic route recovery via Relay D → Gateway F.' },
+        4: { scenarioId: 'SCN-07', mode: 'COOPERATIVE', routing: 'BFS_SHORTEST_HOP', label: 'Demo 4: Relay C is offline before the request — route selected via Relay D → Gateway F.' },
         5: { scenarioId: 'SCN-14', mode: 'COOPERATIVE', routing: 'BFS_SHORTEST_HOP', lostResp: true, label: 'Demo 5: Lost return confirmation leaves origin PENDING; click Recover Status / Retry to verify idempotency.' },
         6: { scenarioId: 'SCN-06', mode: 'COOPERATIVE', routing: 'DIJKSTRA_WEIGHTED', label: 'Demo 6: Multiple Gateways — Dijkstra weighted routing picks optimal Gateway E over congested Gateway F.' },
       };
       const cfg = scenarioMap[stepNum];
+      const demoTransactionType: TransactionType = 'CASH_DEPOSIT';
       await loadScenario(cfg.scenarioId);
       await updateConfig({ communicationMode: cfg.mode, routingMode: cfg.routing });
       setSelectedDeviceId('DEV-AGENT-A');
       setTxnOriginDevice('DEV-AGENT-A');
-      setTxnType('CASH_WITHDRAWAL');
+      setTxnType(demoTransactionType);
       setTxnCounterparty('USR-CUST-1');
       setTxnAmount('50');
 
@@ -649,7 +663,7 @@ export function SimulatorPage() {
         body: JSON.stringify({
           originDeviceId: 'DEV-AGENT-A',
           originUserId: 'USR-AGENT-1',
-          type: 'CASH_WITHDRAWAL',
+          type: demoTransactionType,
           amount: 50,
           counterpartyUserId: 'USR-CUST-1',
           mode: cfg.mode,
@@ -896,7 +910,7 @@ export function SimulatorPage() {
                 { id: 1, title: '1. Conventional Failure', sub: 'Out-of-coverage Agent A fails', accent: 'hover:border-amber-500/60' },
                 { id: 2, title: '2. Single-Hop Success', sub: '1 hop via nearby gateway', accent: 'hover:border-emerald-500/60' },
                 { id: 3, title: '3. Multi-Hop Success', sub: 'Agent → Relay C → GW E', accent: 'hover:border-cyan-500/60' },
-                { id: 4, title: '4. Relay Failure', sub: 'Relay C off → reroutes via D', accent: 'hover:border-amber-500/60' },
+                { id: 4, title: '4. Relay C Offline', sub: 'Alternate route via Relay D → Gateway F', accent: 'hover:border-amber-500/60' },
                 { id: 5, title: '5. Duplicate Guard', sub: 'Lost response → idempotent recovery', accent: 'hover:border-indigo-500/60' },
                 { id: 6, title: '6. Multi-Gateway', sub: 'Dijkstra picks optimal GW E', accent: 'hover:border-emerald-500/60' },
               ].map((step) => (

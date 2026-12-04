@@ -35,6 +35,8 @@ CoopMesh demonstrates a **server-assisted cooperative wireless mesh network** pr
 - **Customer (`CUSTOMER`):** Personal wallet balance, P2P transfers, withdrawal requests, and history.
 - **Network Operator / Analyst (`OPERATOR`):** Topology control, tower/gateway/link fault injection, scenario execution, and analytics.
 
+Agents and customers may permanently delete a transaction they participated in once it is at least seven days old. The transaction, ledger entries, forwarding records, and transaction-linked network events are removed; account balances are not changed, a minimal deletion audit entry is retained, and its idempotency key remains blocked from reuse. Either participant's deletion removes the record for both. Simulator signal, graph, throughput-history, and transaction-trace details start collapsed for every role.
+
 ---
 
 ## Chapter 3: Implementation
@@ -50,7 +52,7 @@ CoopMesh demonstrates a **server-assisted cooperative wireless mesh network** pr
 
 ## Chapter 4: Testing & Evaluation
 
-Automated Vitest verification (`tests/coopmesh.test.ts`) validates Euclidean cellular coverage transitions, D2D neighbour discovery, BFS & Dijkstra routing, truthful Conventional-mode failure outside coverage, single-hop & multi-hop Cooperative delivery, dynamic relay/gateway failover, lost-response `PENDING` status recovery, duplicate transaction suppression, and insufficient balance/float rejections.
+Automated Vitest verification (`tests/coopmesh.test.ts`) validates Euclidean cellular coverage transitions, D2D neighbour discovery, BFS & Dijkstra routing, truthful Conventional-mode failure outside coverage, single-hop & multi-hop Cooperative delivery, dynamic relay/gateway failover, lost-response `PENDING` status recovery, duplicate transaction suppression, age- and ownership-checked transaction deletion, idempotency-key tombstones, and insufficient balance/float rejections.
 
 ---
 
@@ -65,6 +67,6 @@ CoopMesh confirms that cooperative multi-hop relaying can logically extend trans
 1. **Conventional Failure:** Open *Network Simulator* → Click *Hackathon Demo Mode* → Run **Demo 1** (Agent A outside coverage fails truthfully in Conventional mode).
 2. **Single-Hop Success:** Run **Demo 2** (Agent A relays 1 hop through Gateway E → confirmed).
 3. **Multi-Hop Success:** Run **Demo 3** (Agent A → Relay C → Gateway E → Server, then confirmation returns hop-by-hop).
-4. **Relay Failure & Dynamic Recovery:** Run **Demo 4** (Relay C disabled → automatic reroute via Relay D → Gateway F).
+4. **Relay Unavailable — Alternate Route:** Run **Demo 4** (Relay C is already offline when the request starts; show route selection via Relay D → Gateway F). This demonstrates choosing an available path around an offline relay, not recovery from a failure during an in-progress transaction.
 5. **Lost Confirmation & Duplicate Guard:** Run **Demo 5** (server commits, return path drops → `PENDING`; click *Recover Status* / *Resubmit ID* → confirmed with zero double-debit).
 6. **Comparison Analytics:** Open *Performance Analytics* → Run seeded comparison trials (`Seed 2026`, `15 trials`) and inspect Conventional vs Cooperative success rate and coverage extension.

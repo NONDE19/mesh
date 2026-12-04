@@ -63,8 +63,8 @@ export function AuthPage() {
     },
     {
       role: 'ADMIN',
-      title: 'LinkForge (Admin)',
-      subtitle: 'LinkForge Â· Full User, Device, Ledger & Reset Access',
+      title: 'CoopMesh Administrator',
+      subtitle: 'CoopMesh Â· Full User, Device, Ledger & Reset Access',
       Icon: ShieldCheck,
     },
   ];

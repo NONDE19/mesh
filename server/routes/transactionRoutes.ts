@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { calculateMetrics } from '../analytics/analyticsService.ts';
 import { getDb } from '../db/database.ts';
 import { mapTransactionRow, resolveCounterpartyUser } from '../finance/transactionServer.ts';
+import { deleteAccountTransaction } from '../finance/transactionDeletion.ts';
 import { rateLimit, requireAuth } from '../middleware/auth.ts';
 import {
   dispatchTransactionThroughNetwork,
@@ -27,6 +28,35 @@ export function createTransactionRouter(emit: RealtimeEmitter): Router {
         .all(req.user!.id, req.user!.id);
     }
     res.json({ transactions: rows.map(mapTransactionRow) });
+  });
+
+  router.delete('/transactions/:id', requireAuth, rateLimit(20, 60_000), (req, res) => {
+    const db = getDb();
+    const result = deleteAccountTransaction(db, req.params.id, req.user!.id, req.user!.role);
+
+    if (result.status === 'not_found') {
+      res.status(404).json({ error: 'Transaction not found.' });
+      return;
+    }
+    if (result.status === 'forbidden') {
+      res.status(403).json({ error: 'Only agents or customers involved in a transaction may delete it.' });
+      return;
+    }
+    if (result.status === 'too_recent') {
+      res.status(409).json({
+        error: 'Transactions can only be deleted after they are at least 7 days old.',
+        availableAt: result.availableAt,
+      });
+      return;
+    }
+    if (result.status === 'invalid_created_at') {
+      res.status(409).json({ error: 'This transaction has an invalid creation date and cannot be deleted.' });
+      return;
+    }
+
+    emit('transaction:deleted', { transactionId: req.params.id });
+    emit('metrics:updated', calculateMetrics(db));
+    res.json({ deleted: true });
   });
 
   router.get('/transactions/:id', requireAuth, (req, res) => {
@@ -142,6 +172,14 @@ export function createTransactionRouter(emit: RealtimeEmitter): Router {
     }
 
     const idempotencyKey = parsed.data.idempotencyKey ?? `IDEM-${crypto.randomUUID()}`;
+
+    const deletedIdempotencyKey = db
+      .prepare('SELECT 1 FROM deleted_transaction_idempotency_keys WHERE idempotency_key = ?')
+      .get(idempotencyKey);
+    if (deletedIdempotencyKey) {
+      res.status(409).json({ error: 'This idempotency key belongs to a deleted transaction and cannot be reused.' });
+      return;
+    }
 
     // An existing key may only recover the exact same transaction request.
     const existingByIdempotencyKey = db

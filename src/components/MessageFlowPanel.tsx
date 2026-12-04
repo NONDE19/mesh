@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { motion } from 'motion/react';
-import { ArrowRight, CheckCircle2, Clock, Radio, RotateCcw, XCircle } from 'lucide-react';
+import { ArrowRight, CheckCircle2, ChevronDown, ChevronUp, Clock, Radio, RotateCcw, XCircle } from 'lucide-react';
 import { MessageForwardingStep, TransactionRecord } from '../types/coopmesh';
 import { TxnStatusIndicator } from './StatusText';
 
@@ -22,10 +23,31 @@ export function MessageFlowPanel({
   recovered,
   onRetryOrRecover,
 }: MessageFlowPanelProps) {
+  const [detailsExpanded, setDetailsExpanded] = useState(false);
+
   if (!transaction) {
     return (
-      <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm text-slate-500 dark:text-slate-400">
-        Initiate a transaction from the Simulation Centre or Mobile Money App to inspect hop-by-hop request and response forwarding.
+      <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+        <div className="flex items-center justify-between gap-3">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Transaction Message Trace</h3>
+          <button
+            type="button"
+            onClick={() => setDetailsExpanded((expanded) => !expanded)}
+            aria-expanded={detailsExpanded}
+            aria-controls="transaction-message-details"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap"
+          >
+            {detailsExpanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+            <span>{detailsExpanded ? 'Hide details' : 'Show details'}</span>
+          </button>
+        </div>
+        <p
+          id="transaction-message-details"
+          hidden={!detailsExpanded}
+          className="mt-3 text-sm text-slate-500 dark:text-slate-400"
+        >
+          Initiate a transaction from the Simulation Centre or Mobile Money App to inspect hop-by-hop request and response forwarding.
+        </p>
       </div>
     );
   }
@@ -62,9 +84,20 @@ export function MessageFlowPanel({
                 <span>{transaction.status === 'PENDING' ? 'Recover Status' : 'Idempotent Retry'}</span>
               </button>
             )}
+          <button
+            type="button"
+            onClick={() => setDetailsExpanded((expanded) => !expanded)}
+            aria-expanded={detailsExpanded}
+            aria-controls="transaction-message-details"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap"
+          >
+            {detailsExpanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+            <span>{detailsExpanded ? 'Hide logs' : 'Show logs'}</span>
+          </button>
         </div>
       </div>
 
+      <div id="transaction-message-details" hidden={!detailsExpanded} className="space-y-4">
       {/* Summary metrics strip */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
         <div>
@@ -231,6 +264,7 @@ export function MessageFlowPanel({
             </div>
           )}
         </div>
+      </div>
       </div>
     </div>
   );

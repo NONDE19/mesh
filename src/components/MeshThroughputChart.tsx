@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as d3 from 'd3';
-import { Activity, RotateCcw } from 'lucide-react';
+import { Activity, ChevronDown, ChevronUp, RotateCcw } from 'lucide-react';
 import { TransactionRecord, WirelessLink } from '../types/coopmesh';
 
 export type ThroughputMetricView = 'KBPS' | 'PACKETS';
@@ -117,6 +117,7 @@ export function MeshThroughputChart({
 
   const [chartWidth, setChartWidth] = useState(720);
   const [metricView, setMetricView] = useState<ThroughputMetricView>('KBPS');
+  const [historyExpanded, setHistoryExpanded] = useState(false);
   const [samples, setSamples] = useState<ThroughputSample[]>(() => {
     const now = Date.now();
     const initial = computeWindowThroughputMetrics(
@@ -653,9 +654,20 @@ export function MeshThroughputChart({
             <RotateCcw className="w-3 h-3 shrink-0" />
             <span>Reset Chart</span>
           </button>
+          <button
+            type="button"
+            onClick={() => setHistoryExpanded((expanded) => !expanded)}
+            aria-expanded={historyExpanded}
+            aria-controls="throughput-history-details"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap shrink-0"
+          >
+            {historyExpanded ? <ChevronUp className="w-3 h-3 shrink-0" /> : <ChevronDown className="w-3 h-3 shrink-0" />}
+            <span>{historyExpanded ? 'Hide history' : 'Show history'}</span>
+          </button>
         </div>
       </div>
 
+      <div id="throughput-history-details" hidden={!historyExpanded}>
       <div ref={containerRef} className="w-full relative">
         <svg
           ref={svgRef}
@@ -692,6 +704,7 @@ export function MeshThroughputChart({
             ? `Inspecting ${hoveredSample.timeLabel} · ${hoveredSample.txnsInWindow} txns`
             : `${samples.length} samples · Tick ${tickCount}`}
         </span>
+      </div>
       </div>
     </div>
   );

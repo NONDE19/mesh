@@ -249,11 +249,19 @@ export function SimulationProvider({ children }: { children: React.ReactNode }) 
     socket.on('transaction:updated', upsertTxn);
     socket.on('transaction:confirmed', upsertTxn);
     socket.on('transaction:pending', upsertTxn);
+    socket.on('transaction:deleted', ({ transactionId }: { transactionId: string }) => {
+      setTransactions((prev) => prev.filter((txn) => txn.id !== transactionId));
+      setEvents((prev) => prev.filter((event) => event.transactionId !== transactionId));
+      pendingForwardingStepsRef.current.delete(transactionId);
+      if (lastDispatchRef.current?.transaction.id === transactionId) {
+        setLastDispatch(null);
+      }
+    });
 
     return () => {
       socket.disconnect();
     };
-  }, [token, refreshAll, refreshProfile]);
+  }, [token, refreshAll, refreshProfile, setLastDispatch]);
 
   const updateConfig = useCallback(async (patch: Partial<SimulationConfig>) => {
     const res = await apiRequest<{ state: SimulationState }>('/api/simulation/config', {

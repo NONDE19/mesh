@@ -31,6 +31,19 @@ Open [http://localhost:3000](http://localhost:3000). The server also exposes a h
 
 The development login page provides demo-role sign-in buttons. Demo login is disabled when `NODE_ENV=production`.
 
+## Deploy online with Render
+
+The repository includes a Render Blueprint (`render.yaml`) for deploying CoopMesh as a production web service. It builds the frontend, runs the API and Socket.IO server, and stores the SQLite database on a persistent disk.
+
+1. Push the repository to GitHub.
+2. In Render, create a new **Blueprint** and connect the repository.
+3. Review the service and persistent-disk costs in Render before approving creation.
+4. Deploy and wait for the `/api/health` check to pass. Render provides the public `onrender.com` URL.
+
+The sign-in page is public, and anyone can register a customer account. The initial seeded accounts share the generated `DEMO_ACCOUNT_PASSCODE`; use it only for the administrator account and **never share it**. Keep the generated `JWT_SECRET` and `DEMO_ACCOUNT_PASSCODE` private in Render's environment settings.
+
+The persistent disk is required: Render's default filesystem is temporary, so without the disk the SQLite database would be lost on redeploy or restart. This configuration is for a small shared demo on one server; it is not intended for multi-instance production scaling.
+
 ## Useful commands
 
 ```bash
@@ -76,4 +89,4 @@ docs/           Technical documentation and system walkthroughs
 
 The frontend and backend are served by the same development server. HTTP endpoints are under `/api`; authenticated real-time updates use Socket.IO. SQLite data is local to each installation and is not included when sharing the source.
 
-For the architecture, transaction flows, and known limitations, see [Technical Documentation](docs/TECHNICAL_DOCUMENTATION.md). The [system walkthrough presentation](docs/CoopMesh-System-Walkthrough-with-Page-Diagrams.pptx) includes page diagrams.
+For the architecture, transaction flows, and known limitations, see [Technical Documentation](docs/TECHNICAL_DOCUMENTATION.md). The [system walkthrough presentation](docs/CoopMesh-System-Walkthrough-with-Page-Diagrams.pptx) includes page diagrams. The [LinkForge pitch video guide](docs/LinkForge-CoopMesh-Pitch-Guide.pptx) is a timed rehearsal aid; the final recording should show the prototype only.
