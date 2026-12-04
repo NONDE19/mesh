@@ -24,10 +24,19 @@ export function findDemoUser(
   production = false
 ): DemoUser | undefined {
   if (production) {
-    if (role !== 'CUSTOMER') return undefined;
-    return db
-      .prepare('SELECT id, email, full_name, role, is_active FROM users WHERE id = ? AND role = ? AND is_active = 1')
-      .get('USR-CUST-1', 'CUSTOMER') as DemoUser | undefined;
+    if (role === 'CUSTOMER') {
+      return db
+        .prepare('SELECT id, email, full_name, role, is_active FROM users WHERE id = ? AND role = ? AND is_active = 1')
+        .get('USR-CUST-1', 'CUSTOMER') as DemoUser | undefined;
+    }
+
+    if (role === 'OPERATOR') {
+      return db
+        .prepare('SELECT id, email, full_name, role, is_active FROM users WHERE id = ? AND role = ? AND is_active = 1')
+        .get('USR-OP-1', 'OPERATOR') as DemoUser | undefined;
+    }
+
+    return undefined;
   }
 
   if (role === 'CUSTOMER') {

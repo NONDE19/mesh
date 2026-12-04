@@ -201,24 +201,30 @@ export function LoginPage() {
                   {(import.meta.env.DEV || import.meta.env.PROD) && (
                     <div className="mt-4 grid grid-cols-2 gap-2">
                       {demoAccounts
-                        .filter(({ role }) => import.meta.env.DEV || role === 'CUSTOMER')
+                        .filter(({ role }) =>
+                          import.meta.env.DEV || role === 'CUSTOMER' || role === 'OPERATOR'
+                        )
                         .map(({ role, label, icon: Icon }) => (
-                        <button
-                          key={role}
-                          type="button"
-                          disabled={loading}
-                          onClick={() => void handleDemoLogin(role)}
-                          className="flex items-center justify-center gap-2 rounded-xl border border-blue-200 bg-white/70 px-3 py-2.5 text-xs font-medium text-slate-700 transition hover:border-blue-400 hover:bg-white focus:outline-none focus:ring-4 focus:ring-blue-600/10 disabled:cursor-not-allowed disabled:opacity-60"
-                        >
-                          <Icon className="h-4 w-4 text-blue-700" />
-                          {import.meta.env.PROD ? 'Try Customer Demo · Chanda Mwenya' : label}
-                        </button>
-                      ))}
+                          <button
+                            key={role}
+                            type="button"
+                            disabled={loading}
+                            onClick={() => void handleDemoLogin(role)}
+                            className="flex items-center justify-center gap-2 rounded-xl border border-blue-200 bg-white/70 px-3 py-2.5 text-xs font-medium text-slate-700 transition hover:border-blue-400 hover:bg-white focus:outline-none focus:ring-4 focus:ring-blue-600/10 disabled:cursor-not-allowed disabled:opacity-60"
+                          >
+                            <Icon className="h-4 w-4 text-blue-700" />
+                            {import.meta.env.PROD
+                              ? role === 'CUSTOMER'
+                                ? 'Try Customer Demo · Chanda Mwenya'
+                                : 'Try Network Operator Demo'
+                              : label}
+                          </button>
+                        ))}
                     </div>
                   )}
                   {import.meta.env.PROD && (
                     <p className="mt-2 text-center text-xs text-slate-500">
-                      Shared demo account: activity may be visible to other visitors and reset periodically.
+                      Shared demo accounts: activity may be visible to other visitors and reset periodically. The operator demo can change network and simulation settings.
                     </p>
                   )}
                   <p className="mt-6 text-center text-sm text-slate-600">
