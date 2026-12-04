@@ -33,16 +33,16 @@ The development login page provides demo-role sign-in buttons. Demo login is dis
 
 ## Deploy online with Render
 
-The repository includes a Render Blueprint (`render.yaml`) for deploying CoopMesh as a production web service. It builds the frontend, runs the API and Socket.IO server, and stores the SQLite database on a persistent disk.
+The repository includes a Render Blueprint (`render.yaml`) for deploying CoopMesh as a free web service. It builds the frontend and runs the API and Socket.IO server.
 
 1. Push the repository to GitHub.
 2. In Render, create a new **Blueprint** and connect the repository.
-3. Review the service and persistent-disk costs in Render before approving creation.
+3. Select the Free instance plan if Render asks you to confirm it.
 4. Deploy and wait for the `/api/health` check to pass. Render provides the public `onrender.com` URL.
 
 The sign-in page is public, and anyone can register a customer account. The initial seeded accounts share the generated `DEMO_ACCOUNT_PASSCODE`; use it only for the administrator account and **never share it**. Keep the generated `JWT_SECRET` and `DEMO_ACCOUNT_PASSCODE` private in Render's environment settings.
 
-The persistent disk is required: Render's default filesystem is temporary, so without the disk the SQLite database would be lost on redeploy or restart. This configuration is for a small shared demo on one server; it is not intended for multi-instance production scaling.
+**Free-tier limitation:** Render Free services spin down after 15 minutes without traffic, and their filesystem is temporary. CoopMesh's SQLite database—including accounts, transactions, and simulation changes—can be lost after a spin-down, restart, or redeploy. The service may also take about a minute to wake up. This setup is for a no-cost shared demo, not durable production use.
 
 ## Useful commands
 
