@@ -198,9 +198,11 @@ export function LoginPage() {
                   <p className="mt-5 text-center text-xs text-slate-500">
                     Sign in with your registered email and password.
                   </p>
-                  {import.meta.env.DEV && (
+                  {(import.meta.env.DEV || import.meta.env.PROD) && (
                     <div className="mt-4 grid grid-cols-2 gap-2">
-                      {demoAccounts.map(({ role, label, icon: Icon }) => (
+                      {demoAccounts
+                        .filter(({ role }) => import.meta.env.DEV || role === 'CUSTOMER')
+                        .map(({ role, label, icon: Icon }) => (
                         <button
                           key={role}
                           type="button"
@@ -209,10 +211,15 @@ export function LoginPage() {
                           className="flex items-center justify-center gap-2 rounded-xl border border-blue-200 bg-white/70 px-3 py-2.5 text-xs font-medium text-slate-700 transition hover:border-blue-400 hover:bg-white focus:outline-none focus:ring-4 focus:ring-blue-600/10 disabled:cursor-not-allowed disabled:opacity-60"
                         >
                           <Icon className="h-4 w-4 text-blue-700" />
-                          {label}
+                          {import.meta.env.PROD ? 'Try Customer Demo · Chanda Mwenya' : label}
                         </button>
                       ))}
                     </div>
+                  )}
+                  {import.meta.env.PROD && (
+                    <p className="mt-2 text-center text-xs text-slate-500">
+                      Shared demo account: activity may be visible to other visitors and reset periodically.
+                    </p>
                   )}
                   <p className="mt-6 text-center text-sm text-slate-600">
                     Don’t have an account?{' '}

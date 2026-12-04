@@ -97,6 +97,17 @@ describe('CoopMesh Core Simulation, Routing & Financial Integrity Tests', () => 
     });
   });
 
+  it('limits production demo login to the seeded Chanda customer account', () => {
+    expect(findDemoUser(db, 'CUSTOMER', true)).toMatchObject({
+      id: 'USR-CUST-1',
+      full_name: 'Chanda Mwenya',
+      role: 'CUSTOMER',
+    });
+    expect(findDemoUser(db, 'ADMIN', true)).toBeUndefined();
+    expect(findDemoUser(db, 'AGENT', true)).toBeUndefined();
+    expect(findDemoUser(db, 'OPERATOR', true)).toBeUndefined();
+  });
+
   it('1. Calculates Euclidean cellular coverage zones accurately (Strong, Weak, None, Outage)', () => {
     const tower = { x: 650, y: 320, coverageRadius: 260, isActive: true };
     expect(calculateDistance(0, 0, 3, 4)).toBe(5);

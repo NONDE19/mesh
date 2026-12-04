@@ -18,7 +18,18 @@ type DemoUser = {
   is_active: number;
 };
 
-export function findDemoUser(db: Database.Database, role: UserRole): DemoUser | undefined {
+export function findDemoUser(
+  db: Database.Database,
+  role: UserRole,
+  production = false
+): DemoUser | undefined {
+  if (production) {
+    if (role !== 'CUSTOMER') return undefined;
+    return db
+      .prepare('SELECT id, email, full_name, role, is_active FROM users WHERE id = ? AND role = ? AND is_active = 1')
+      .get('USR-CUST-1', 'CUSTOMER') as DemoUser | undefined;
+  }
+
   if (role === 'CUSTOMER') {
     const preferredCustomer = db
       .prepare('SELECT id, email, full_name, role, is_active FROM users WHERE id = ? AND role = ? AND is_active = 1')
@@ -178,11 +189,6 @@ const demoLoginSchema = z.object({
 });
 
 authRouter.post('/auth/demo-login', rateLimit(40, 60_000), (req, res) => {
-  if (process.env.NODE_ENV === 'production') {
-    res.status(404).json({ error: 'Demo login is unavailable in production.' });
-    return;
-  }
-
   const parsed = demoLoginSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: 'Select a valid demo role.' });
@@ -190,7 +196,8 @@ authRouter.post('/auth/demo-login', rateLimit(40, 60_000), (req, res) => {
   }
 
   const db = getDb();
-  const user = findDemoUser(db, parsed.data.role);
+  const isProduction = process.env.NODE_ENV === 'production';
+  const user = findDemoUser(db, parsed.data.role, isProduction);
 
   if (!user) {
     res.status(404).json({ error: `No active demo account available for role ${parsed.data.role}.` });
